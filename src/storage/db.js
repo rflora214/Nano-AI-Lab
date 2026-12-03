@@ -103,6 +103,23 @@ export async function listModels() {
   return all.sort((a, b) => b.createdAt - a.createdAt);
 }
 
+export const getModel = (id) => get(STORES.models, id);
+export const deleteModel = (id) => remove(STORES.models, id);
+
+/** Change a model record's label fields only (name, notes). Weights and version are never rewritten. */
+export async function updateModelInfo(id, { name, notes }) {
+  const rec = await getModel(id);
+  if (!rec) throw new Error('Model not found');
+  if (name !== undefined) {
+    const trimmed = String(name).trim();
+    if (!trimmed) throw new Error('Name must not be empty');
+    rec.name = trimmed;
+  }
+  if (notes !== undefined) rec.notes = String(notes);
+  await put(STORES.models, rec);
+  return rec;
+}
+
 // ---------------------------------------------------------------- experiments
 
 /**
@@ -119,4 +136,71 @@ export const deleteExperiment = (id) => remove(STORES.experiments, id);
 export async function listExperiments(kind = null) {
   const all = await getAll(STORES.experiments);
   return all.filter((e) => !kind || e.kind === kind).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// ---------------------------------------------------------------- storage management
+
+export const clearStore = (store) => withStore(store, 'readwrite', (s) => s.clear());
+export const countStore = (store) => withStore(store, 'readonly', (s) => s.count());
+
+export const BACKUP_FORMAT = 'nano-ai-lab/backup';
+
+/** Every record of every store, as one JSON-serializable object. */
+export async function exportBackup() {
+  const stores = {};
+  for (const name of Object.values(STORES)) stores[name] = await getAll(name);
+  return { format: BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), dbVersion: DB_VERSION, stores };
+}
+
+/**
+ * Check a backup without touching the database.
+ * @returns {Record<string, object[]>} records per store (missing stores = [])
+ */
+export function validateBackup(backup) {
+  if (!backup || backup.format !== BACKUP_FORMAT) throw new Error('Not a Nano AI Lab backup file');
+  if (backup.stores !== undefined && (backup.stores === null || typeof backup.stores !== 'object' || Array.isArray(backup.stores))) {
+    throw new Error('"stores" must be an object');
+  }
+  const out = {};
+  for (const name of Object.values(STORES)) {
+    const records = backup.stores?.[name] ?? [];
+    if (!Array.isArray(records)) throw new Error(`Store "${name}" must be an array`);
+    const bad = records.findIndex((r) => !r || typeof r !== 'object' || typeof r.id !== 'string' || !r.id);
+    if (bad >= 0) throw new Error(`Store "${name}", record ${bad + 1}: every record needs a non-empty string id`);
+    out[name] = records;
+  }
+  return out;
+}
+
+/**
+ * Restore a backup. Records are added or overwritten by id; nothing else is deleted.
+ * The whole file is validated first and written in ONE transaction: if anything fails,
+ * nothing is written.
+ * @returns {Promise<Record<string, number>>} records written per store
+ */
+export async function importBackup(backup) {
+  const stores = validateBackup(backup);
+  const names = Object.keys(stores);
+  const db = await openDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(names, 'readwrite');
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? new Error('Restore aborted; nothing was written'));
+    try {
+      for (const name of names) {
+        const store = tx.objectStore(name);
+        for (const r of stores[name]) store.put(r);
+      }
+    } catch (err) {
+      // e.g. a record that cannot be cloned: roll back everything
+      try {
+        tx.abort();
+      } catch {
+        /* already aborted */
+      }
+      reject(err);
+    }
+  });
+  return Object.fromEntries(names.map((n) => [n, stores[n].length]));
 }

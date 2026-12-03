@@ -7,6 +7,7 @@ import { deserializeModel } from '../nn/serialize.js';
 import { evaluateGenomes, validateGenome, validationScores } from '../evolution/evaluate.js';
 import { runCompressionJob } from '../compress/jobs.js';
 import { runCandidate, testModel, referenceAgents } from '../discovery/candidate.js';
+import { runBenchmarkTask } from '../bench/benchmark.js';
 
 // Deserialized templates are cached by their JSON text, so a template is parsed once per worker.
 const templateCache = new Map();
@@ -72,6 +73,11 @@ export const TASKS = {
   /** Discovery: random and rule-based reference agents on the test seeds. */
   discoveryReferences(job) {
     return { result: referenceAgents(job) };
+  },
+
+  /** Benchmarking: one agent in one environment (see bench/benchmark.js). */
+  benchmarkAgent(job) {
+    return { result: runBenchmarkTask(job) };
   },
 };
 

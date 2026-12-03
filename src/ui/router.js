@@ -1,4 +1,5 @@
-// Minimal hash router. Each route's view module exports `render(container) => cleanup?`.
+// Minimal hash router. Each route's view module exports `render(container, route, params) => cleanup?`,
+// where params are the query string of the hash (#/view?key=value).
 
 export function createRouter({ routes, outlet, nav, fallback }) {
   let cleanup = null;
@@ -9,7 +10,10 @@ export function createRouter({ routes, outlet, nav, fallback }) {
     .join('');
 
   async function navigate() {
-    const id = location.hash.replace(/^#\/?/, '') || fallback;
+    // "#/inspector?model=abc" -> route "inspector", params { model: "abc" }
+    const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+    const id = path || fallback;
+    const params = Object.fromEntries(new URLSearchParams(query));
     const route = routes.find((r) => r.id === id) ?? routes.find((r) => r.id === fallback);
     const current = ++token;
 
@@ -31,7 +35,7 @@ export function createRouter({ routes, outlet, nav, fallback }) {
     try {
       const mod = await route.load();
       if (current !== token) return; // a newer navigation started meanwhile
-      const result = mod.render(outlet, route);
+      const result = mod.render(outlet, route, params);
       cleanup = typeof result === 'function' ? result : null;
       outlet.focus({ preventScroll: true });
     } catch (err) {

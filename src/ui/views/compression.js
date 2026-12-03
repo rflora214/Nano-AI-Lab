@@ -12,6 +12,7 @@ import { METHODS, layerReducedSpec } from '../../compress/jobs.js';
 import { QUANT_SCHEMES } from '../../compress/quantize.js';
 import { RECIPES } from '../../compress/distill.js';
 import { WorkerPool, InProcessPool } from '../../workers/pool.js';
+import { loadLabSettings } from '../../core/labSettings.js';
 
 const FORM_KEY = 'nanoai.compressionForm.v1';
 
@@ -34,11 +35,11 @@ const FIELDS = [
   { key: 'finetuneEpochs', label: 'Fine-tune epochs', type: 'number', methods: ['magnitudePrune', 'neuronPrune', 'share', 'inputElimination'], attrs: 'min="1" step="1"' },
 ];
 
-const defaultForm = () => ({
+const defaultForm = (lab = loadLabSettings()) => ({
   modelId: null,
   method: 'magnitudePrune',
-  cap: 200,
-  evalEpisodes: 100,
+  cap: lab.cap,
+  evalEpisodes: lab.evalEpisodes,
   architecture: '5-8-1',
   hiddenActivation: 'tanh',
   epochs: 30,
@@ -48,7 +49,7 @@ const defaultForm = () => ({
   clusters: 8,
   scope: 'global',
   includeBiases: false,
-  tolerancePct: 5,
+  tolerancePct: lab.tolerancePct,
   validationEpisodes: 30,
   scheme: 'int8',
   finetune: true,
@@ -107,7 +108,7 @@ async function startJob(record, form) {
   job.result = null;
   job.startedAt = performance.now();
   job.progress = 'Starting…';
-  job.request = { method: form.method, parentName: `${record.name} v${record.version}`, parentId: record.id };
+  job.request = { method: form.method, parentName: `${record.name} v${record.version}`, parentId: record.id, startedAt: Date.now() };
   notify();
   try {
     job.result = await workerPool().run('compress', {
@@ -124,12 +125,30 @@ async function startJob(record, form) {
         notify();
       },
     });
+    recordExperiment(job.result, job.request, form.cap);
   } catch (err) {
     job.error = err.message === 'Pool terminated' ? 'Cancelled.' : String(err.message ?? err).split('\n')[0];
   } finally {
     job.running = false;
     notify();
   }
+}
+
+/** Keep a record of every finished run for Experiment History (metrics only; the model is saved on request). */
+function recordExperiment(r, request, cap) {
+  if (!db.isStorageAvailable()) return;
+  const finishedAt = Date.now();
+  const { model, ...rest } = r;
+  db.saveExperiment({
+    id: db.newId('compression'),
+    kind: 'compression',
+    title: `${METHODS[r.method].label}: ${request.parentName} → ${r.after.architecture}${r.after.scheme !== 'float32' ? ` (${r.after.scheme})` : ''}`,
+    createdAt: request.startedAt ?? finishedAt - r.elapsedMs, // when the run started
+    finishedAt,
+    status: 'finished',
+    options: { method: r.method, options: r.options, cap, parent: { name: request.parentName, id: request.parentId } },
+    results: rest,
+  }).catch((err) => console.error('[compression] could not record experiment', err));
 }
 
 function cancelJob() {

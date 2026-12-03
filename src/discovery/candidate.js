@@ -106,6 +106,7 @@ export function runCandidate(job, progress = () => {}) {
     throw new Error(`Unknown approach "${approach}"`);
   }
 
+  const trainingMs = performance.now() - t0;
   progress({ stage: 'screen', message: `screening on ${job.screeningEpisodes} validation episodes` });
   const screening = screen(net, gameConfig, cap, job.screeningEpisodes);
   const elapsedMs = performance.now() - t0;
@@ -122,6 +123,7 @@ export function runCandidate(job, progress = () => {}) {
       source: 'discovery',
       gameConfig,
       trainerConfig: { maxScorePerEpisode: cap },
+      trainingMs,
       discovery: { candidate: candidate.id, label: candidate.label, approach, run, training: { ...training, history: undefined }, screening },
     }),
   };

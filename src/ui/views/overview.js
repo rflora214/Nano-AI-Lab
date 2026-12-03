@@ -3,6 +3,10 @@
 
 import { FEATURES } from '../../game/perception.js';
 import * as db from '../../storage/db.js';
+import { summarizeBenchmark, taskKey } from '../../bench/benchmark.js';
+import { createScatterChart } from '../charts/scatterChart.js';
+import { createBarChart } from '../charts/barChart.js';
+import { fmtNum, fmtPct, fmtRatio, fmtInt, fmtCI, fmtDate } from '../dom.js';
 
 const PHASES = [
   [0, 'Project setup, dev server, Docker', true],
@@ -11,7 +15,7 @@ const PHASES = [
   [3, 'Visual, accelerated and headless training (Web Workers), checkpoints, AI play', true],
   [4, 'Model compression and knowledge distillation', true],
   [5, 'Autonomous minimal-parameter discovery', true],
-  [6, 'Dashboard, model repository, benchmarking', false],
+  [6, 'Dashboard, network inspector, model repository, benchmarking, history, settings', true],
   [7, 'Testing, optimization, documentation', false],
 ];
 
@@ -92,8 +96,116 @@ export function render(root) {
           is still to be built.</p>
         </div>
       </div>
-    </div>`;
+    </div>
+
+    <div class="dash-head"><h2>Research dashboard</h2>
+      <p>Drawn from stored runs only. Empty charts mean the experiment has not been run in this browser yet.</p></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>Parameters vs performance · Pareto frontier</h2><a class="note" style="margin:0" href="#/benchmarking">Benchmarking →</a></div>
+        <div id="ov-pareto"></div>
+        <p class="note" id="ov-pareto-note">From the latest finished benchmark.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Controlled vs dynamic environment</h2><a class="note" style="margin:0" href="#/benchmarking">Benchmarking →</a></div>
+        <div id="ov-env"></div>
+        <p class="note">Mean pipes per agent in the latest finished benchmark (same seeds and cap for every agent).</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Compression vs performance retention</h2><a class="note" style="margin:0" href="#/compression">Compression →</a></div>
+        <div id="ov-compress"></div>
+        <p class="note">One point per stored compression run: × fewer trainable parameters than its source vs mean test score kept. Filled = at least 95% kept. Quantization removes no parameters, so it sits at 1×.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Independently trained vs distilled</h2><a class="note" style="margin:0" href="#/discovery">Discovery →</a></div>
+        <div id="ov-discovery"></div>
+        <p class="note" id="ov-discovery-note">From the latest finished discovery run.</p>
+      </div>
+    </div>
+    <p class="note">Fitness and scores versus generation are charted live in AI Training and stored with every saved champion (Model Repository).
+    Model size and latency comparisons are in Benchmarking.</p>`;
   showResults(root.querySelector('#ov-results'));
+  return showDashboard(root);
+}
+
+/** Research charts from stored benchmarks, compression runs and discovery runs. */
+function showDashboard(root) {
+  const $ = (s) => root.querySelector(s);
+  const pareto = createScatterChart($('#ov-pareto'), {
+    series: [{ label: 'network' }], logX: true, xLabel: 'trainable parameters (log)', yLabel: 'mean pipes',
+    ariaLabel: 'Mean score versus trainable parameters', filledMeans: 'on the frontier', hollowMeans: 'dominated', stepLabel: 'Pareto frontier',
+    emptyText: 'No benchmark with networks yet',
+  });
+  const env = createBarChart($('#ov-env'), { series: [{ id: 'controlled', label: 'Controlled' }, { id: 'dynamic', label: 'Dynamic' }], format: (v) => v.toFixed(1), ariaLabel: 'Mean pipes, controlled vs dynamic', unit: 'mean pipes', emptyText: 'No benchmark yet' });
+  const compress = createScatterChart($('#ov-compress'), {
+    series: [{ label: 'run' }], logX: true, xLabel: '× fewer trainable parameters (log)', yLabel: 'retention %', formatX: (v) => `${v}×`,
+    ariaLabel: 'Performance retention versus compression ratio', filledMeans: '≥ 95% kept', hollowMeans: '< 95% kept', emptyText: 'No compression runs yet',
+  });
+  const disc = createScatterChart($('#ov-discovery'), {
+    series: [{ label: 'Independently trained' }, { label: 'Distilled' }], logX: true, xLabel: 'trainable parameters (log)', yLabel: 'mean test pipes',
+    ariaLabel: 'Independently trained versus distilled networks per parameter level', filledMeans: 'passes', hollowMeans: 'fails', emptyText: 'No finished discovery run yet',
+  });
+  const charts = [pareto, env, compress, disc];
+
+  (async () => {
+    if (!db.isStorageAvailable()) return;
+    const [benchmarks, compressions, discoveries] = await Promise.all([db.listExperiments('benchmark'), db.listExperiments('compression'), db.listExperiments('discovery')]);
+
+    const b = benchmarks.find((x) => x.status === 'finished');
+    if (b) {
+      const envName = b.options.environments[0];
+      const s = summarizeBenchmark(b.entries, b.results, b.options);
+      const rows = s.rows.filter((r) => r.env === envName);
+      pareto.update({
+        points: rows.filter((r) => r.r.counts).map((r) => ({
+          x: r.r.counts.trainable, y: r.r.score.mean, ci: r.r.score.ci95, filled: r.pareto, label: r.pareto ? r.r.architecture : null, title: r.entry.label,
+          rows: [[fmtNum(r.r.score.mean, 2), 'mean pipes'], [fmtCI(r.r.score.ci95), '95% CI'], [fmtInt(r.r.counts.trainable), 'trainable params']],
+        })),
+        step: rows.filter((r) => r.pareto).map((r) => ({ x: r.r.counts.trainable, y: r.r.score.mean })),
+        refs: rows.filter((r) => !r.r.counts).map((r) => ({ y: r.r.score.mean, label: `${r.entry.kind} ${fmtNum(r.r.score.mean)}`, dash: r.entry.kind === 'rule' ? '5 4' : '2 3' })),
+      });
+      $('#ov-pareto-note').textContent = `Latest finished benchmark (${fmtDate(b.createdAt)}): ${envName} / ${b.options.difficulty}, ${b.options.episodes} test episodes, cap ${b.options.cap}. Filled markers are on the frontier.`;
+      env.update(b.entries.map((e) => ({ label: e.label, values: Object.fromEntries(b.options.environments.map((m) => [m, b.results[taskKey(e.id, m)]?.score.mean])) })));
+    } else {
+      pareto.update({ points: [] });
+      env.update([]);
+    }
+
+    const runs = compressions.filter((x) => x.results?.comparison && Number.isFinite(x.results.comparison.retention));
+    compress.update({
+      points: runs.map((x) => ({
+        x: x.results.comparison.trainableRatio ?? 1, y: x.results.comparison.retention * 100, filled: x.results.comparison.retention >= 0.95,
+        title: x.title,
+        rows: [[fmtPct(x.results.comparison.retention), 'retained'], [fmtRatio(x.results.comparison.trainableRatio), 'fewer params'], [fmtRatio(x.results.comparison.binaryRatio), 'smaller file']],
+      })),
+      refs: runs.length ? [{ y: 100, label: 'source 100%' }, { y: 95, label: 'pass ≥ 95%', dash: '5 4' }] : [],
+    });
+
+    const d = discoveries.find((x) => x.status === 'finished');
+    if (d) {
+      const { planDiscovery, summarizeDiscovery } = await import('../../discovery/pipeline.js');
+      const s = summarizeDiscovery(planDiscovery(d.options), d.results, d.options, { stoppedAfter: d.stoppedAfter ?? null });
+      const points = [];
+      for (const level of s.levels) {
+        ['independent', 'distilled'].forEach((approach, series) => {
+          const rep = level.reps[approach];
+          if (!rep?.test) return;
+          points.push({
+            x: level.params, y: rep.test.score.mean, ci: rep.test.score.ci95, series, filled: Boolean(rep.verdict?.pass),
+            title: `${level.params} params · ${approach}`,
+            rows: [[fmtNum(rep.test.score.mean, 2), 'mean test pipes'], [fmtCI(rep.test.score.ci95), '95% CI'], [rep.verdict ? fmtPct(rep.verdict.retention) : '—', 'retention']],
+          });
+        });
+      }
+      disc.update({ points, refs: [
+        ...(s.baseline.test ? [{ y: s.baseline.test.score.mean, label: `baseline ${fmtNum(s.baseline.test.score.mean)}` }] : []),
+        ...(Number.isFinite(s.threshold) ? [{ y: s.threshold, label: `pass ≥ ${fmtNum(s.threshold)}`, dash: '5 4' }] : []),
+      ] });
+      $('#ov-discovery-note').textContent = `Latest finished discovery run: ${d.title}. One marker per level and approach (the best on validation seeds), measured on the baseline's test seeds; filled = passes the ${Math.round((1 - s.tolerance) * 100)}% rule.`;
+    } else disc.update({ points: [] });
+  })().catch((err) => console.error('[overview] dashboard failed', err));
+
+  return () => charts.forEach((c) => c.destroy());
 }
 
 /** Smallest viable model of each finished discovery experiment in IndexedDB (real runs only). */

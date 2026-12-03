@@ -250,8 +250,34 @@ fieldset:disabled { opacity: 0.55; }
 .placeholder { max-width: 680px; }
 .placeholder ul { color: var(--muted); padding-left: 18px; }
 
+/* ---------- repository ---------- */
+.repo { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.repo > .card + .card { margin-top: 0; }
+.repo #r-list { max-height: calc(100vh - 220px); }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- inspector ---------- */
+.inspector { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.inspector > .card { margin-top: 0; }
+.inspector-canvas {
+  display: block; width: 100%; aspect-ratio: 2 / 3; max-height: 420px; object-fit: contain;
+  border-radius: 8px; border: 1px solid var(--border); background: #0b1530;
+}
+.inspector-graph { overflow-x: auto; }
+.inspector-graph svg { display: block; }
+.graph-edge { cursor: pointer; }
+.graph-neuron { cursor: pointer; }
+.graph-label { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+tr.row-highlight th, tr.row-highlight td { background: rgba(91, 140, 255, 0.12); }
+
+/* ---------- dashboard ---------- */
+.dash-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 22px 0 10px; flex-wrap: wrap; }
+.dash-head p { margin: 0; color: var(--muted); }
+.grid-2 > .card + .card { margin-top: 0; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
+  .repo, .inspector { grid-template-columns: 1fr; }
   .arena { grid-template-columns: 1fr; }
   .arena > #player-card, .arena > .stage, .arena > .arena-details { grid-column: 1; grid-row: auto; }
   .stage { position: static; max-width: 460px; margin: 0 auto; width: 100%; }

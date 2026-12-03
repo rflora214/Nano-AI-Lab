@@ -93,7 +93,7 @@ function stable(value) {
   if (Array.isArray(value)) return value.map(stable);
   if (value && typeof value === 'object') {
     return Object.fromEntries(Object.entries(value)
-      .filter(([k]) => !['elapsedMs', 'latencyUs', 'createdAt'].includes(k))
+      .filter(([k]) => !['elapsedMs', 'trainingMs', 'latencyUs', 'createdAt'].includes(k))
       .map(([k, v]) => [k, stable(v)]));
   }
   return value;
