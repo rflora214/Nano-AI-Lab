@@ -12,21 +12,24 @@
 //   5. Next population: `eliteCount` best genomes copied unchanged, the rest are children of
 //      tournament-selected parents (crossover with probability crossoverRate, then mutation).
 //
-// The trainer is steppable: startGeneration() / advance(maxSteps) / finishGeneration(), so a
-// renderer can watch a generation live. runGeneration() does all three.
+// Two ways to run a generation, with bit-identical results:
+//   (a) steppable, on one thread: startGeneration() / advance(maxSteps) / finishGeneration(),
+//       so a renderer can watch the shared world live. runGeneration() does all three.
+//   (b) external evaluation (e.g. Web Workers): prepareGeneration() -> evaluate the genomes
+//       elsewhere with evaluate.js -> bestIndex() -> validate the best genome elsewhere ->
+//       completeGeneration(evaluation, validation).
 // Checkpoints can be taken between generations and resume to a bit-identical run.
 
 import { Rng } from '../core/rng.js';
 import { mergeConfig, cloneConfig } from '../core/config.js';
 import { trainingSeeds, validationSeeds } from '../core/seeds.js';
 import { median, mean } from '../core/stats.js';
-import { createWorld, step, survivalSteps } from '../game/physics.js';
+import { createWorld, step } from '../game/physics.js';
 import { perceive } from '../game/perception.js';
 import { randomGenome, initScales } from '../nn/network.js';
 import { serializeModel, deserializeModel } from '../nn/serialize.js';
-import { neuralAgent } from '../eval/agents.js';
-import { evaluateAgent } from '../eval/evaluator.js';
 import { tournamentSelect, crossover, mutate, CROSSOVER_TYPES } from './operators.js';
+import { emptyEvaluation, accumulateEpisode, validateGenome } from './evaluate.js';
 
 export const CHECKPOINT_FORMAT = 'nano-ai-lab/checkpoint';
 
@@ -127,22 +130,43 @@ export class NeuroevolutionTrainer {
 
   // ------------------------------------------------------------ generation, steppable
 
+  /** Training seeds of the current generation. */
+  generationSeeds() {
+    return trainingSeeds(this.generation, this.config.episodesPerGeneration);
+  }
+
+  /** Inputs for evaluating the current generation elsewhere. Does not change trainer state. */
+  prepareGeneration() {
+    if (this.run) throw new Error('A generation is already in progress');
+    return {
+      generation: this.generation,
+      seeds: this.generationSeeds(),
+      population: this.population,
+      episodeConfig: this.episodeConfig,
+      validationSeeds: this.validationSeedList,
+    };
+  }
+
   startGeneration() {
     if (this.run) throw new Error('A generation is already in progress');
     const N = this.populationSize;
     for (let i = 0; i < N; i++) this.nets[i].setGenome(this.population[i]);
-    const seeds = trainingSeeds(this.generation, this.config.episodesPerGeneration);
+    const seeds = this.generationSeeds();
     this.run = {
       seeds,
       episode: 0,
       world: createWorld(this.episodeConfig, { seed: seeds[0], birdCount: N }),
-      fitnessSum: new Float64Array(N),
-      scoreSum: new Float64Array(N),
-      steps: 0,
+      evaluation: emptyEvaluation(N),
+      worldSteps: 0,
       startedAt: performance.now(),
       done: false,
     };
     return this.run;
+  }
+
+  /** Abandon the in-progress steppable generation (trainer state is unchanged). */
+  abortGeneration() {
+    this.run = null;
   }
 
   /** The world currently being simulated (for live rendering), or null. */
@@ -169,7 +193,7 @@ export class NeuroevolutionTrainer {
         actions[i] = nets[i].decide(input) ? 1 : 0;
       }
       step(world, actions);
-      run.steps++;
+      run.worldSteps++;
       if (world.done) this.endEpisode();
     }
     return run.done;
@@ -177,12 +201,7 @@ export class NeuroevolutionTrainer {
 
   endEpisode() {
     const run = this.run;
-    const world = run.world;
-    for (let i = 0; i < this.populationSize; i++) {
-      const b = world.birds[i];
-      run.fitnessSum[i] += 1000 * b.score + survivalSteps(world, i);
-      run.scoreSum[i] += b.score;
-    }
+    accumulateEpisode(run.evaluation, run.world);
     run.episode++;
     if (run.episode >= run.seeds.length) {
       run.done = true;
@@ -191,20 +210,43 @@ export class NeuroevolutionTrainer {
     run.world = createWorld(this.episodeConfig, { seed: run.seeds[run.episode], birdCount: this.populationSize });
   }
 
-  /** Score, select, validate and breed. Returns this generation's statistics. */
+  /** Finish the steppable generation: validate locally, then completeGeneration(). */
   finishGeneration() {
     const run = this.run;
     if (!run || !run.done) throw new Error('Generation not complete');
-    const N = this.populationSize;
-    const E = run.seeds.length;
-    const fitness = Array.from(run.fitnessSum, (f) => f / E);
-    const scores = Array.from(run.scoreSum, (s) => s / E);
+    const best = this.bestIndex(run.evaluation);
+    const validation = validateGenome(this.template, this.episodeConfig, this.validationSeedList, this.population[best]);
+    const elapsedMs = performance.now() - run.startedAt;
+    this.run = null;
+    return this.completeGeneration(run.evaluation, validation, { elapsedMs });
+  }
 
+  /** Mean fitness per genome and the ranking (best first; ties -> lower index). */
+  rank(evaluation) {
+    const N = this.populationSize;
+    const E = this.config.episodesPerGeneration;
+    if (evaluation.fitnessSum.length !== N) throw new Error('evaluation size mismatch');
+    const fitness = Array.from(evaluation.fitnessSum, (f) => f / E);
     const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => fitness[b] - fitness[a] || a - b);
+    return { fitness, order };
+  }
+
+  bestIndex(evaluation) {
+    return this.rank(evaluation).order[0];
+  }
+
+  /**
+   * Score, update champion and mutation strength, breed. Returns this generation's statistics.
+   * @param {{ fitnessSum: ArrayLike<number>, scoreSum: ArrayLike<number>, birdSteps: number }} evaluation
+   * @param {{ mean: number }} validation of the genome at bestIndex(evaluation)
+   */
+  completeGeneration(evaluation, validation, { elapsedMs = NaN } = {}) {
+    if (this.run) throw new Error('A steppable generation is in progress');
+    const E = this.config.episodesPerGeneration;
+    const { fitness, order } = this.rank(evaluation);
+    const scores = Array.from(evaluation.scoreSum, (s) => s / E);
     const best = order[0];
 
-    // Validation of the generation's best genome (its genome is still loaded in nets[best]).
-    const validation = this.validate(this.nets[best]);
     const improved = !this.champion || validation.mean > this.champion.validation.mean;
     if (improved) {
       this.champion = { genome: Float32Array.from(this.population[best]), validation, generation: this.generation };
@@ -223,7 +265,7 @@ export class NeuroevolutionTrainer {
 
     const stats = {
       generation: this.generation,
-      trainingSeeds: run.seeds,
+      trainingSeeds: this.generationSeeds(),
       bestFitness: fitness[best],
       meanFitness: mean(fitness),
       bestScore: scores[best],
@@ -234,20 +276,14 @@ export class NeuroevolutionTrainer {
       championValidation: this.champion.validation.mean,
       championGeneration: this.champion.generation,
       sigma: this.sigma,
-      steps: run.steps,
-      elapsedMs: performance.now() - run.startedAt,
+      birdSteps: evaluation.birdSteps, // total simulated bird-steps (sum of survival over birds and episodes)
+      elapsedMs,
     };
     this.history.push(stats);
 
     this.population = this.breed(order, fitness);
     this.generation++;
-    this.run = null;
     return stats;
-  }
-
-  validate(net) {
-    const r = evaluateAgent(neuralAgent(net), this.episodeConfig, this.validationSeedList);
-    return { mean: r.score.mean, median: r.score.median, min: r.score.min, max: r.score.max, episodes: r.score.n };
   }
 
   breed(order, fitness) {

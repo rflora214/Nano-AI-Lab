@@ -54,9 +54,13 @@ src/game/       physics.js (headless engine), environment.js (controlled / dynam
                 renderer.js (Canvas), input.js (keyboard / mouse / touch)
 src/nn/         network.js (architectures, forward pass, pruning, sharing, init),
                 activations.js, backprop.js (gradients, Adam), serialize.js (JSON models)
-src/evolution/  operators.js (selection, crossover, mutation), trainer.js (neuroevolution)
+src/evolution/  operators.js (selection, crossover, mutation), trainer.js (neuroevolution),
+                evaluate.js (pure population / validation evaluation, shared with workers)
 src/eval/       agents.js (random / rule-based / neural), evaluator.js
-src/ui/         app.js, router.js, store.js, views/
+src/workers/    eval.worker.js (module worker), tasks.js (task handlers), pool.js (worker pool)
+src/training/   session.js (execution modes, pause / stop, checkpoints), registry.js
+src/storage/    db.js (IndexedDB: checkpoints, models, experiments)
+src/ui/         app.js, router.js, store.js, views/ (overview, arena, training), charts/
 tests/          unit tests
 scripts/        command-line tools (train.js, verify-feasibility.js)
 ```
@@ -113,6 +117,43 @@ Defaults: population 200, 3 episodes per generation, a 200-pipe cap per episode,
 
 - **Stopping.** Training stops when the champion's validation mean reaches the cap, or after the generation limit.
 - **Checkpoints.** Taken between generations, they resume to a bit-identical run.
+
+## Training in the browser (Phase 3)
+
+Open **AI Training**, configure the network, environment and evolution settings, then press **Start**.
+
+| Mode | Where it runs | Drawn | Speed |
+|---|---|---|---|
+| Visual | main thread, real time × speed (0.5×–16×) | every bird, live | slowest |
+| Accelerated | main thread, ~10 ms of simulation per frame | every bird, live | medium |
+| Headless | Web Workers (cores − 1, at most 16) | no | fastest |
+
+- **All three modes produce bit-identical results**, the same as the command-line trainer, and you can switch modes mid-run. A switch to headless takes effect at the next generation.
+  - Birds never interact, and fitness and scores are integers. So evaluating the population in chunks and merging the sums in any order gives exactly the single-threaded result. Tests check this for every mode and for mode switches.
+- **How headless splits the work:**
+  - Genomes are dealt round-robin into 2 × workers chunks, so the long-lived elites don't all land in one task.
+  - Each (chunk, episode) pair is a separate task, and validation runs one task per seed.
+  - Workers that crash are respawned.
+- **Controls.**
+  - **Pause / Resume** and **Stop**: stopping discards the generation in progress, and the trainer stays consistent.
+  - **Checkpoint**: saves now, or at the end of the current generation.
+  - **Reset**: asks for a second click while a run is active.
+- **Checkpoints** are saved automatically to IndexedDB every N generations (default 10). Each session keeps its latest checkpoint.
+  - **Resume** continues bit-identically.
+  - A checkpoint that hit its generation limit can be extended by raising "Max generations" before resuming.
+- **Live view.**
+  - Stats: generation, birds alive, mutation σ and throughput in bird-steps/s.
+  - A chart of champion validation, generation best and population mean, with a data-table view.
+- **Champion.** **Save to model repository** stores it in IndexedDB with a version number per name. **Export JSON** downloads it.
+- **Game Arena.** Saved models appear in the player list next to the random and rule-based agents. The arena shows the network's output and whether the decision came from a learned network or a hardcoded rule; human input is ignored while an AI plays.
+
+**Performance (measured on this machine, 12 cores):**
+
+- The 5-64-32-1 forward pass takes about 4.4 µs, and the game physics about 0.02 µs per bird-step, so network size dominates the cost.
+- Headless parallel speedup is real but modest. Generations late in a run, where birds survive long, run 3–4× faster than single-threaded. Whole runs ran about 1.5× faster, and one short run was slower (0.8×).
+  - Early generations are short, and per-task overhead (posting the template, unpacking genomes) dominates them.
+  - Throughput saturated at about 3.2× with ~4 workers while the machine was under heavy background load.
+- Tiny networks train in about a second on any mode.
 
 ## Seeds and statistics
 

@@ -6,7 +6,7 @@ import { createRouter } from './router.js';
 export const ROUTES = [
   { id: 'overview', label: 'Overview', phase: 1, load: () => import('./views/overview.js') },
   { id: 'arena', label: 'Game Arena', phase: 1, load: () => import('./views/arena.js') },
-  { id: 'training', label: 'AI Training', phase: 3, tag: 'P3' },
+  { id: 'training', label: 'AI Training', phase: 3, load: () => import('./views/training.js') },
   { id: 'compression', label: 'Model Compression', phase: 4, tag: 'P4' },
   { id: 'discovery', label: 'Autonomous Discovery', phase: 5, tag: 'P5' },
   { id: 'inspector', label: 'Network Inspector', phase: 6, tag: 'P6' },

@@ -10,6 +10,9 @@ import { InputController } from '../../game/input.js';
 import {
   loadGameConfig, saveGameConfig, loadUiPrefs, saveUiPrefs, loadHumanBest, saveHumanBest,
 } from '../store.js';
+import { randomAgent, ruleBasedAgent, neuralAgent } from '../../eval/agents.js';
+import { deserializeModel } from '../../nn/serialize.js';
+import * as db from '../../storage/db.js';
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
 const TIMESTEPS = [
@@ -42,14 +45,18 @@ function template(config) {
   return `
   <div class="view-header">
     <div><h1>Game Arena</h1>
-      <p>Custom Flappy Bird on a deterministic fixed-timestep engine. Human play is available now;
-      AI agents join in Phase 3.</p></div>
-    <span class="badge muted">Mode: Human Play</span>
+      <p>Custom Flappy Bird on a deterministic fixed-timestep engine. Play yourself, or watch a trained
+      model, the hardcoded rule-based agent or the random agent.</p></div>
+    <span class="badge muted" id="mode-badge">Mode: Human Play</span>
   </div>
 
   <div class="arena">
     <div class="stage">
       <canvas id="game" width="400" height="600" aria-label="Game canvas. Press Space, click or tap to flap."></canvas>
+      <div class="controls">
+        <label class="check" for="sel-player" style="flex:1">Player
+          <select id="sel-player" style="flex:1;min-width:0"></select></label>
+      </div>
       <div class="controls">
         <button class="btn primary" id="btn-start">Start</button>
         <button class="btn" id="btn-pause">Pause</button>
@@ -76,7 +83,10 @@ function template(config) {
           <div class="stat"><div class="k">Episode pipe speed</div><div class="v small" id="st-pipespeed">—</div></div>
           <div class="stat"><div class="k">Seed</div><div class="v small mono" id="st-seed">—</div></div>
           <div class="stat"><div class="k">Flaps</div><div class="v small" id="st-flaps">0</div></div>
+          <div class="stat"><div class="k">Model output</div><div class="v small mono" id="st-output">—</div></div>
+          <div class="stat"><div class="k">Decision source</div><div class="v small" id="st-source">human input</div></div>
         </div>
+        <p class="note" id="player-note"></p>
       </div>
 
       <div class="card">
@@ -138,6 +148,70 @@ export function render(root) {
   let overAt = 0;
   let lastFlapStep = -Infinity;
 
+  // ---------- player: human or an AI agent ----------
+  // player.agent is null for human play. A policy is created per episode (the random agent
+  // derives its stream from the episode seed).
+  let player = { id: 'human', label: 'Human Play', agent: null, net: null, source: 'human input' };
+  let policy = null;
+  let lastOutput = NaN;
+  let aiBest = 0;
+  let models = [];
+
+  const BUILTIN_PLAYERS = {
+    human: () => ({ id: 'human', label: 'Human Play', agent: null, net: null, source: 'human input' }),
+    rule: () => ({ id: 'rule', label: 'Rule-based agent', agent: ruleBasedAgent(), net: null, source: 'HARDCODED rule (not AI)' }),
+    random: () => ({ id: 'random', label: 'Random agent', agent: randomAgent(), net: null, source: 'random' }),
+  };
+
+  async function loadPlayers() {
+    const select = $('#sel-player');
+    models = db.isStorageAvailable() ? await db.listModels().catch(() => []) : [];
+    select.replaceChildren();
+    const add = (parent, value, text) => {
+      const o = document.createElement('option');
+      o.value = value;
+      o.textContent = text;
+      parent.appendChild(o);
+    };
+    add(select, 'human', 'Human');
+    add(select, 'rule', 'Rule-based agent (hardcoded)');
+    add(select, 'random', 'Random agent');
+    const group = document.createElement('optgroup');
+    group.label = models.length ? 'Saved models (learned)' : 'Saved models: none yet (train one in AI Training)';
+    for (const m of models) add(group, `model:${m.id}`, `${m.name} v${m.version} · ${m.counts.trainable} params`);
+    select.appendChild(group);
+    select.value = player.id;
+  }
+
+  function choosePlayer(value) {
+    if (BUILTIN_PLAYERS[value]) player = BUILTIN_PLAYERS[value]();
+    else {
+      const rec = models.find((m) => `model:${m.id}` === value);
+      if (!rec) return;
+      const { net, metadata } = deserializeModel(rec.model);
+      const trained = metadata.gameConfig
+        ? `trained on ${metadata.gameConfig.environment.mode}/${metadata.gameConfig.difficulty}, cap ${metadata.trainerConfig?.maxScorePerEpisode ?? '?'}`
+        : 'training conditions unknown';
+      player = {
+        id: value,
+        label: `${rec.name} v${rec.version}`,
+        agent: neuralAgent(net, { label: rec.name }),
+        net,
+        source: 'learned network',
+        note: `${net.counts().trainable} trainable parameters · ${trained}. Champion validation: ` +
+          `${metadata.championValidation ? metadata.championValidation.mean.toFixed(1) : '?'} pipes.`,
+      };
+    }
+    aiBest = 0;
+    lastOutput = NaN;
+    $('#mode-badge').textContent = player.agent ? `Mode: AI Play · ${player.label}` : 'Mode: Human Play';
+    $('#st-source').textContent = player.source;
+    $('#player-note').textContent = player.agent
+      ? `${player.note ?? player.agent.description} Press Start (or Space) to watch it play; your flaps are ignored.`
+      : '';
+    newWorld();
+  }
+
   // ---------- game control ----------
   function newWorld() {
     if (prefs.newSeedEachGame && state !== 'ready') {
@@ -148,6 +222,7 @@ export function render(root) {
     world = createWorld(config);
     state = 'ready';
     pendingFlap = false;
+    policy = null;
     accumulator = 0;
     lastFlapStep = -Infinity;
     updateStats(true);
@@ -156,9 +231,10 @@ export function render(root) {
   function flap() {
     if (state === 'ready') {
       state = 'playing';
-      pendingFlap = true;
+      if (player.agent) policy = player.agent.createPolicy(world.seed);
+      else pendingFlap = true;
     } else if (state === 'playing') {
-      pendingFlap = true;
+      if (!player.agent) pendingFlap = true; // AI plays alone
     } else if (state === 'over' && performance.now() - overAt > RESTART_DELAY_MS) {
       newWorld();
     }
@@ -177,7 +253,8 @@ export function render(root) {
     state = 'over';
     overAt = performance.now();
     const score = world.birds[0].score;
-    if (score > best) {
+    if (player.agent) aiBest = Math.max(aiBest, score);
+    else if (score > best) {
       best = score;
       saveHumanBest(config, best);
     }
@@ -214,8 +291,14 @@ export function render(root) {
       accumulator += realDt * config.gameSpeed;
       let n = 0;
       while (accumulator >= world.dt && n < MAX_STEPS_PER_FRAME) {
-        const doFlap = pendingFlap;
-        pendingFlap = false;
+        let doFlap;
+        if (policy) {
+          doFlap = policy(world, 0);
+          if (player.net) lastOutput = player.net.a[player.net.layout.length - 1][0];
+        } else {
+          doFlap = pendingFlap;
+          pendingFlap = false;
+        }
         step(world, [doFlap ? 1 : 0]);
         if (doFlap) lastFlapStep = world.step;
         accumulator -= world.dt;
@@ -246,11 +329,13 @@ export function render(root) {
   }
 
   function overlayMessage() {
+    if (state === 'ready' && player.agent) return [player.label.slice(0, 30), 'Press Start or Space to watch', 'P pause · R restart'];
     if (state === 'ready') return ['Get ready', 'Space, click or tap to flap', 'P pause · R restart'];
     if (state === 'paused') return ['Paused', 'Press P or Start to resume'];
     if (state === 'over') {
       const reason = world.endReason === END_REASONS.allDead ? 'Crashed' : `Limit reached (${world.endReason})`;
-      return ['Game over', `${reason} · score ${world.birds[0].score} · best ${best}`, 'Flap or R to play again'];
+      const shownBest = player.agent ? aiBest : best;
+      return ['Game over', `${reason} · score ${world.birds[0].score} · best ${shownBest}`, 'Flap or R to play again'];
     }
     return null;
   }
@@ -264,8 +349,11 @@ export function render(root) {
     stateEl.textContent = state;
     stateEl.className = `badge ${state === 'playing' ? 'good' : state === 'over' ? 'bad' : state === 'paused' ? 'warn' : 'muted'}`;
     $('#st-score').textContent = b.score;
-    $('#st-best').textContent = best;
+    $('#st-best').textContent = player.agent ? aiBest : best;
     $('#st-alive').textContent = `${world.aliveCount} / ${world.birds.length}`;
+    $('#st-output').textContent = player.net && Number.isFinite(lastOutput)
+      ? `${lastOutput.toFixed(3)} → ${player.net.z[player.net.layout.length - 1][0] > 0 ? 'flap' : 'no flap'}`
+      : '—';
     const flapping = world.step - lastFlapStep < 6;
     const flapEl = $('#st-flap');
     flapEl.textContent = flapping ? 'FLAP' : 'glide';
@@ -378,6 +466,9 @@ export function render(root) {
     if (document.hidden && state === 'playing') togglePause();
   };
   document.addEventListener('visibilitychange', onVisibility);
+
+  $('#sel-player').addEventListener('change', (e) => choosePlayer(e.target.value));
+  loadPlayers();
 
   syncForm();
   updateStats(true);

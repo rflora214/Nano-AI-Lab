@@ -127,7 +127,7 @@ test('elitism carries the best genome unchanged into the next generation', () =>
   t.startGeneration();
   t.advance();
   const run = t.run;
-  const fitness = Array.from(run.fitnessSum);
+  const fitness = Array.from(run.evaluation.fitnessSum);
   const best = fitness.indexOf(Math.max(...fitness));
   const bestGenome = Float32Array.from(t.population[best]);
   t.finishGeneration();

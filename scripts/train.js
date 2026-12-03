@@ -69,7 +69,7 @@ console.log(`Architecture ${architectureToString(architecture)} | features ${fea
   `${counts.total} total / ${counts.trainable} trainable params`);
 console.log(`Environment ${gameConfig.environment.mode}/${gameConfig.difficulty} | population ${trainer.populationSize} | ` +
   `${trainer.config.episodesPerGeneration} episodes/gen | cap ${trainer.config.maxScorePerEpisode} pipes\n`);
-console.log('gen  best-fit  mean-score  best-score  gen-best-val  champion-val  sigma   steps     ms');
+console.log('gen  best-fit  mean-score  best-score  gen-best-val  champion-val  sigma  bird-steps     ms');
 
 const t0 = performance.now();
 trainer.train({
@@ -77,7 +77,7 @@ trainer.train({
     console.log(
       `${String(s.generation).padStart(3)}  ${s.bestFitness.toFixed(0).padStart(8)}  ${s.meanScore.toFixed(2).padStart(10)}  ` +
       `${s.bestScore.toFixed(1).padStart(10)}  ${s.generationBestValidation.toFixed(1).padStart(12)}  ` +
-      `${s.championValidation.toFixed(1).padStart(12)}  ${s.sigma.toFixed(3)}  ${String(s.steps).padStart(7)}  ${s.elapsedMs.toFixed(0).padStart(5)}`,
+      `${s.championValidation.toFixed(1).padStart(12)}  ${s.sigma.toFixed(3)}  ${String(s.birdSteps).padStart(10)}  ${s.elapsedMs.toFixed(0).padStart(5)}`,
     );
   },
 });
