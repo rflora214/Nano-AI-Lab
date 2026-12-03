@@ -7,6 +7,25 @@ import { isValidSeed } from './rng.js';
 
 export const FEATURE_COUNT = 5;
 
+/**
+ * Upper bound on the steps a bird that never dies needs to score `score` pipes, for the
+ * slowest pipes and widest spacing the config allows (dynamic mode included). Used so an
+ * episode cap in pipes is never cut short by `limits.maxSteps`.
+ */
+export function stepsToReachScore(config, score) {
+  const dynamic = config.environment.mode === 'dynamic' ? config.environment.dynamic : null;
+  const speedMin = config.pipes.speed * (dynamic ? dynamic.speedScale[0] : 1);
+  const spacingMax = config.pipes.spacing * (dynamic ? dynamic.spacingScale[1] : 1);
+  const distance = config.pipes.firstPipeOffset + score * spacingMax + config.pipes.width;
+  return Math.ceil(distance / (speedMin * config.physics.timestep)) + 60;
+}
+
+/** Config whose episodes end at `maxScore` pipes, with a step limit that cannot end them first. */
+export function withScoreCap(config, maxScore) {
+  const maxSteps = Math.max(config.limits.maxSteps, stepsToReachScore(config, maxScore));
+  return mergeConfig(config, { limits: { maxScore, maxSteps } });
+}
+
 export const DIFFICULTY_PRESETS = Object.freeze({
   easy: Object.freeze({ speed: 140, gap: 180, spacing: 240, maxGapShift: 220 }),
   normal: Object.freeze({ speed: 160, gap: 150, spacing: 220, maxGapShift: 200 }),

@@ -21,7 +21,7 @@
 // Checkpoints can be taken between generations and resume to a bit-identical run.
 
 import { Rng } from '../core/rng.js';
-import { mergeConfig, cloneConfig } from '../core/config.js';
+import { mergeConfig, cloneConfig, withScoreCap } from '../core/config.js';
 import { trainingSeeds, validationSeeds } from '../core/seeds.js';
 import { median, mean } from '../core/stats.js';
 import { createWorld, step } from '../game/physics.js';
@@ -84,7 +84,7 @@ export class NeuroevolutionTrainer {
 
     this.template = template.clone();
     this.gameConfig = cloneConfig(gameConfig);
-    this.episodeConfig = mergeConfig(this.gameConfig, { limits: { maxScore: this.config.maxScorePerEpisode } });
+    this.episodeConfig = withScoreCap(this.gameConfig, this.config.maxScorePerEpisode);
     this.genomeLength = this.template.trainableCount;
     this.target = this.config.targetValidationScore ?? this.config.maxScorePerEpisode;
     this.validationSeedList = validationSeeds(this.config.validationEpisodes);

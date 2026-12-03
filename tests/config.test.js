@@ -58,3 +58,29 @@ test('dynamic gap range is validated at its maximum', () => {
   assert.deepEqual(validateConfig(createConfig({ pipes: { gap: 300 }, environment: { mode: 'dynamic' } })), []);
   assert.ok(validateConfig(createConfig({ pipes: { gap: 380 }, environment: { mode: 'dynamic' } })).length > 0);
 });
+
+test('a score cap is never cut short by the step limit, in either environment', async () => {
+  const { withScoreCap, stepsToReachScore, DIFFICULTY_PRESETS } = await import('../src/core/config.js');
+  const { runEpisode } = await import('../src/game/physics.js');
+  for (const mode of ['controlled', 'dynamic']) {
+    for (const name of Object.keys(DIFFICULTY_PRESETS)) {
+      // A bird that cannot die: no pipe collisions, ceiling clamped, hovers at mid-height.
+      const base = applyDifficulty(createConfig({ environment: { mode }, collision: { pipes: false, ceilingKills: false } }), name);
+      const cfg = withScoreCap(base, 1500);
+      assert.ok(cfg.limits.maxSteps >= stepsToReachScore(base, 1500));
+      for (const seed of [1, 2, 3]) {
+        const r = runEpisode(cfg, seed, (world, i) => world.birds[i].y > world.floorY / 2);
+        assert.equal(r.score, 1500, `${mode}/${name} seed ${seed}`);
+        assert.equal(r.endReason, 'max-score');
+      }
+    }
+  }
+  // Without the raised step limit, 1500 pipes on easy would be cut short (the bug this prevents).
+  const easy = applyDifficulty(createConfig({ collision: { pipes: false, ceilingKills: false } }), 'easy');
+  const cut = runEpisode({ ...easy, limits: { ...easy.limits, maxScore: 1500 } }, 1, (world, i) => world.birds[i].y > world.floorY / 2);
+  assert.equal(cut.endReason, 'max-steps');
+  assert.ok(cut.score < 1500);
+  // Small caps keep the default step limit, so earlier results are unchanged.
+  assert.equal(withScoreCap(createConfig(), 200).limits.maxSteps, createConfig().limits.maxSteps);
+  assert.ok(withScoreCap(createConfig(), 6000).limits.maxSteps > 60000);
+});

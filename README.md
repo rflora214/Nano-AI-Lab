@@ -115,6 +115,9 @@ Each generation runs these steps:
 
 Defaults: population 200, 3 episodes per generation, a 200-pipe cap per episode, 5 validation episodes.
 
+- **Large caps are reachable.** The step limit (60,000 steps by default) is raised automatically (`withScoreCap`), so it can never end an episode before the pipe cap, even for the slowest pipes and widest spacing in dynamic mode. Caps up to 200 keep the default limit, so their results are unchanged.
+- **Long episodes are expensive.** A bird that survives 5,707 pipes (the highest verified human score in the original game) plays about 470,000 steps on normal, about 2.7 s of compute for the 5-64-32-1 network.
+
 - **Stopping.** Training stops when the champion's validation mean reaches the cap, or after the generation limit.
 - **Checkpoints.** Taken between generations, they resume to a bit-identical run.
 

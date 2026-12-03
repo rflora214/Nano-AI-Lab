@@ -1,6 +1,6 @@
 // Agent evaluation: one single-bird episode per seed, identical conditions for every agent.
 
-import { mergeConfig } from '../core/config.js';
+import { withScoreCap } from '../core/config.js';
 import { summarize, successRate } from '../core/stats.js';
 import { runEpisode } from '../game/physics.js';
 
@@ -12,7 +12,7 @@ import { runEpisode } from '../game/physics.js';
  *        maxScore caps each episode (pipes); scoreTarget defines "success" (default = maxScore)
  */
 export function evaluateAgent(agent, config, seeds, options = {}) {
-  const cfg = options.maxScore ? mergeConfig(config, { limits: { maxScore: options.maxScore } }) : config;
+  const cfg = options.maxScore ? withScoreCap(config, options.maxScore) : config;
   const target = options.scoreTarget ?? cfg.limits.maxScore;
   const t0 = performance.now();
   const episodes = seeds.map((seed) => runEpisode(cfg, seed, agent.createPolicy(seed)));
