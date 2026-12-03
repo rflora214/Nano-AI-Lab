@@ -6,6 +6,7 @@
 import { deserializeModel } from '../nn/serialize.js';
 import { evaluateGenomes, validateGenome, validationScores } from '../evolution/evaluate.js';
 import { runCompressionJob } from '../compress/jobs.js';
+import { runCandidate, testModel, referenceAgents } from '../discovery/candidate.js';
 
 // Deserialized templates are cached by their JSON text, so a template is parsed once per worker.
 const templateCache = new Map();
@@ -56,6 +57,21 @@ export const TASKS = {
   /** Compression job (see compress/jobs.js); reports progress while it runs. */
   compress(job, { progress }) {
     return { result: runCompressionJob(job, progress) };
+  },
+
+  /** Discovery: train (or distill) one candidate and screen it (see discovery/candidate.js). */
+  discoveryCandidate(job, { progress }) {
+    return { result: runCandidate(job, progress) };
+  },
+
+  /** Discovery: measure one model on the test seeds. */
+  discoveryTest(job) {
+    return { result: testModel(job) };
+  },
+
+  /** Discovery: random and rule-based reference agents on the test seeds. */
+  discoveryReferences(job) {
+    return { result: referenceAgents(job) };
   },
 };
 

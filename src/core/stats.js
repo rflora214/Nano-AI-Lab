@@ -75,6 +75,32 @@ export function bootstrapCI95(xs, { iterations = 2000, seed = 0 } = {}) {
   return [means[Math.floor(0.025 * (iterations - 1))], means[Math.ceil(0.975 * (iterations - 1))]];
 }
 
+/**
+ * Percentile-bootstrap 95% CI of mean(a) / mean(b) for PAIRED samples (a[i] and b[i] come from
+ * the same episode seed). Resampling pairs keeps the shared difficulty of each seed, so the
+ * interval is narrower and more honest than comparing two independent intervals.
+ * Resamples where mean(b) is 0 count as +Infinity (or 1 when both are 0).
+ */
+export function pairedRatioBootstrapCI95(a, b, { iterations = 2000, seed = 0 } = {}) {
+  const n = a.length;
+  if (n !== b.length) throw new Error('paired samples must have the same length');
+  if (n === 0) return [NaN, NaN];
+  const rng = new Rng(seed, 'bootstrap-ratio');
+  const ratios = new Float64Array(iterations);
+  for (let k = 0; k < iterations; k++) {
+    let sa = 0;
+    let sb = 0;
+    for (let i = 0; i < n; i++) {
+      const j = rng.int(0, n);
+      sa += a[j];
+      sb += b[j];
+    }
+    ratios[k] = sb > 0 ? sa / sb : sa > 0 ? Infinity : 1;
+  }
+  ratios.sort();
+  return [ratios[Math.floor(0.025 * (iterations - 1))], ratios[Math.ceil(0.975 * (iterations - 1))]];
+}
+
 /** Fraction of values >= target. */
 export function successRate(xs, target) {
   if (!xs.length) return NaN;

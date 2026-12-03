@@ -2,7 +2,7 @@
 
 A browser-based lab that searches for the smallest neural network, measured in trainable parameters, that can autonomously master a custom Flappy Bird game. The full specification is in [SPEC.md](SPEC.md).
 
-> **Status:** Phases 0–2 implemented: game engine, environments, perception, rendering, human play, a neural network engine written from scratch, and neuroevolution (headless, from the command line). Training in the browser (Phase 3), compression (Phase 4) and autonomous discovery (Phase 5) are still to be built. No experimental results have been published yet.
+> **Status:** Phases 1–5 implemented: game engine, environments, perception, rendering, human play, a neural network engine written from scratch, neuroevolution (command line and browser, in visual, accelerated and headless modes), model compression (distillation, pruning, layer reduction, input elimination, parameter sharing, quantization) and autonomous discovery of the smallest viable network. The remaining dashboard pages (Phase 6: inspector, benchmarking, repository, history, settings) are still to be built. Measured results are in the compression and discovery sections below.
 
 ## Requirements
 
@@ -62,9 +62,12 @@ src/training/   session.js (execution modes, pause / stop, checkpoints), registr
 src/storage/    db.js (IndexedDB: checkpoints, models, experiments)
 src/compress/   quantize.js, binary.js (compact model format), prune.js, share.js,
                 distill.js (distillation, DAgger), report.js (measurements), jobs.js
-src/ui/         app.js, router.js, store.js, views/ (overview, arena, training, compression), charts/
+src/discovery/  candidates.js (candidate levels), candidate.js (one training / distillation task),
+                pipeline.js (protocol, verdicts, resume), export.js (CSV / JSON)
+src/ui/         app.js, router.js, store.js, views/ (overview, arena, training, compression, discovery), charts/
 tests/          unit tests
-scripts/        command-line tools (train.js, compress.js, verify-feasibility.js)
+scripts/        command-line tools (train.js, compress.js, discover.js, verify-feasibility.js);
+                lib/ runs the browser's worker pool on Node worker_threads
 ```
 
 ## Game engine (Phase 1)
@@ -224,14 +227,80 @@ Notes on these numbers:
   - The 97%-pruned network kept only one input, the distance to the lower gap edge. That is the same single input the hardcoded rule uses.
 - **Many confidence intervals overlap the baseline's**, so most "improvements" between 100% and 135% are not distinguishable from equal performance at 100 episodes.
 - **INT4 and INT2 fail** without quantization-aware training. Float16 and INT8 are safe here.
-- **These are single runs (seed 1) on one baseline.** Phase 5 repeats them systematically.
+- **These are single runs (seed 1) on one baseline.** Phase 5 compares distillation against independent training at every size; the other compression methods are not repeated there.
+
+## Autonomous discovery (Phase 5)
+
+Open **Autonomous Discovery**, pick a baseline from the model repository (or train a new one), and press **Start**. From the command line, in parallel on all cores:
+
+```bash
+node scripts/discover.js --baseline exports/baseline-normal.json --out exports/discovery.json --csv exports/discovery.csv
+node scripts/discover.js --baseline exports/baseline-normal.json --cap 1000      # a higher ceiling
+node scripts/discover.js --train-baseline --env dynamic --difficulty normal      # train the baseline first
+```
+
+**Protocol** (`src/discovery/pipeline.js`):
+
+1. **Baseline.** A saved model, or a 5-64-32-1 trained here. Its game config and episode cap are used for everything below.
+2. **Baseline performance.** Mean pipes on 100 unseen **test** seeds.
+3. **Candidates**, in levels of decreasing trainable-parameter count:
+   - The spec's architectures: 5-16-8-1 (241), 5-8-1 (57), 5-4-1 (29), 5-2-1 (15), 5-1 (6).
+   - The experimental 1–5 parameter family: a single output neuron reading *k* inputs, with or without a bias. Every subset of the five inputs is a separate candidate (61 networks), so the search chooses the inputs, not a person.
+4. **Independent training.** Every candidate is trained from random weights by neuroevolution, 2 runs with different seeds (population 200, up to 100 generations, stopping when validation reaches the cap).
+5. **Distillation.** The baseline is distilled into every candidate (2 DAgger rounds, four training recipes, the best kept on validation seeds).
+6. **Screening.** Every trained network plays the same 100 **validation** episodes (seeds 15,000+). In each level, the best network of each approach becomes the level's representative. The choice is made on validation seeds, so the test seeds stay unbiased.
+7. **Test.** Each representative plays the baseline's exact test episodes (same seeds, config and cap), once.
+8. **Verdict.** A representative **passes** when its test mean is ≥ 95% of the baseline's test mean. A level is **viable** when any representative passes. Retention also gets a **paired** bootstrap 95% CI (pairs share a test seed): *clear pass*, *clear fail*, or *uncertain* when the interval straddles 95%.
+9. **Search.** Every level is searched down to 1 parameter; failures are reported, not skipped. An optional stop rule ends the search after N consecutive non-viable levels.
+10. **Result.** The smallest viable level, overall and per approach.
+
+- **Reference agents.** The random and HARDCODED rule-based agents are measured on the same test seeds, for context only.
+- **Deterministic and resumable.** Every task depends only on its inputs, so results never depend on the number of workers or the order tasks finish in (tested). Finished tasks are stored in IndexedDB as they arrive. A stopped run resumes from them with identical results. Running tasks restart from scratch on resume.
+  - On the command line, `--resume <file>` always uses the options saved in that file. Flags that would change the experiment (cap, episodes, candidates, ...) are refused with `--resume`, so reused scores can never be reported under different settings.
+  - Smaller levels are scheduled ahead of the verdicts, for parallelism. When the stop rule ends a run, every result from the skipped levels is discarded, so the record never depends on how far those levels got.
+- **Options are checked before anything runs**, including the trainer settings each task will use (for example, the population must be larger than the 10 elites).
+- **Exports.** CSV (one row per trained network; test columns for representatives only) and JSON (options, summary, every trained model).
+- **Viewing results.** The page shows parameters vs. mean test score on a log axis, with CIs, the baseline and the pass line. It also shows a level table and every trained network's screening score, so the selection can be audited. Any representative can be saved to the repository and played in the Game Arena.
+
+### Results (3 runs, measured on this machine)
+
+Every number is a mean over 100 unseen test episodes. *Ind.* = independently trained, *dist.* = distilled from the baseline.
+
+| Setting | Baseline (5-64-32-1) | Rule (HARDCODED) | Smallest viable | 1 parameter | Time |
+|---|---|---|---|---|---|
+| controlled / normal, cap 200 | 189.6 [181.9, 196.6] | 200.0 | **2 params**, ind. and dist.: 200.0 | 0.2, fails | 2.6 min |
+| controlled / normal, cap 1000 | 817.3 [757.6, 876.8] | 1000.0 | **2 params**, ind. and dist.: 1000.0 | 0.2, fails | 3.0 min |
+| dynamic / normal, cap 200 | 64.6 [51.8, 78.1] | 195.0 | **2 params**: dist. 195.5, ind. 188.0 | 0.2, fails | 1.1 min |
+
+Representatives per level, controlled / normal at cap 1000 (the setting with the most headroom):
+
+| Params | Independent | Distilled |
+|---|---|---|
+| 241 (5-16-8-1) | 1000.0 ✓ | 879.3 ✓ |
+| 57 (5-8-1) | 1000.0 ✓ | 984.4 ✓ |
+| 29, 15 | 1000.0 ✓ | 1000.0 ✓ |
+| 6 (5-1) | 1000.0 ✓ | 768.5 ✗ (94%, uncertain) |
+| 5, 4, 3 | 1000.0 ✓ | 1000.0 ✓ |
+| 2 (vy, gapBottomDy, no bias) | 1000.0 ✓ | 1000.0 ✓ |
+| 1 (best of 5 inputs) | 0.2 ✗ | 0.2 ✗ |
+
+What the runs show:
+
+- **Two trainable parameters are enough; one is not.** This held in all three settings. In both controlled runs, the 2-parameter network is `flap iff w₁·vy + w₂·gapBottomDy > 0`. It reached the cap on all 100 test episodes, at 200 and at 1,000 pipes.
+- **Which two inputs win depends on the environment.** In dynamic mode, the winning distilled network reads both gap edges with no bias. That works as a learned threshold at a fixed fraction of the gap.
+- **No single-weight network survives.** With one weight and no bias, a neuron can only flap when its input changes sign. A likely reason for the failure is that none of the five features changes sign at a safe moment: `gapBottomDy = 0`, for example, means the bird's center is already level with the lower pipe edge. This is a statement about these inputs. A differently normalized feature could make one parameter enough, and a raw-input control has not been run yet.
+- **Small networks beat the baseline.** The 5-64-32-1 baseline is an imperfect policy, so retention is often above 100%: 122% at cap 1000, and about 300% on the weak dynamic baseline.
+  - In this game, the 95% rule mostly measures how good the baseline is. The rule-based agent and the cap are the better yardsticks.
+  - Against the weak dynamic baseline, distilled students inherit its weaknesses at 15–241 parameters (65–104 pipes). At 2–4 parameters they score 186–196 pipes, because they are too small to copy its mistakes.
+- **Tiny networks are found almost by chance.** Several 2-parameter networks with a bias reached the cap in **generation 1**: a random population of 200 already contains a solver. For networks this small, neuroevolution works as random search, so "trained" means "selected" here.
+- **Limits of these results.** One baseline per setting and one seed per run, in the normal difficulty only. Many representatives sit at the cap, so the passing sizes cannot be ranked against each other. Hard / extreme difficulty and raw (unnormalized) inputs are the obvious next experiments.
 
 ## Seeds and statistics
 
 | Split | Seeds | Used for |
 |---|---|---|
-| Training | 0 – 9,999 | fitness during evolution |
-| Validation | 10,000 – 19,999 | champion selection |
+| Training | 0 – 9,999 | fitness during evolution; distillation data uses 5,000+ |
+| Validation | 10,000 – 19,999 | champion selection (10,000+); discovery screening (15,000+) |
 | Test | 20,000 + | final reporting only |
 
 Score summaries report mean, median, standard deviation, min and max, with two 95% confidence intervals: Student's t, and a percentile bootstrap. **Use the bootstrap interval for scores.** Scores are bounded by 0 and the episode cap, and the t interval can extend past both bounds.

@@ -208,6 +208,14 @@ fieldset:disabled { opacity: 0.55; }
   .training { grid-template-columns: 1fr; }
 }
 
+/* ---------- discovery ---------- */
+.table-wide { overflow-x: auto; margin-top: 4px; }
+.table-wide table { font-size: 12.5px; }
+.table-wide td, .table-wide th { padding: 6px 8px; font-variant-numeric: tabular-nums; }
+.table-wide th[scope='row'] { color: var(--text); border-right: 1px solid var(--border); }
+.table-wide .badge { margin-top: 4px; }
+.stats.wide { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+
 /* ---------- overview ---------- */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .placeholder { max-width: 680px; }

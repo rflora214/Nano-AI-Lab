@@ -1,7 +1,8 @@
 // Overview: project status and runtime environment diagnostics.
-// Shows no experimental results until real experiments exist (Phase 5+).
+// Experimental results are read from stored discovery experiments only; nothing is simulated.
 
 import { FEATURES } from '../../game/perception.js';
+import * as db from '../../storage/db.js';
 
 const PHASES = [
   [0, 'Project setup, dev server, Docker', true],
@@ -9,7 +10,7 @@ const PHASES = [
   [2, 'Neural network engine and neuroevolution (headless; UI in Phase 3)', true],
   [3, 'Visual, accelerated and headless training (Web Workers), checkpoints, AI play', true],
   [4, 'Model compression and knowledge distillation', true],
-  [5, 'Autonomous minimal-parameter discovery', false],
+  [5, 'Autonomous minimal-parameter discovery', true],
   [6, 'Dashboard, model repository, benchmarking', false],
   [7, 'Testing, optimization, documentation', false],
 ];
@@ -78,8 +79,7 @@ export function render(root) {
 
         <div class="card">
           <div class="card-head"><h2>Experimental results</h2></div>
-          <p class="note" style="margin:0">No experiments have been run yet. Results will appear here only after real
-          training and evaluation runs (Phase 5). The lab never shows simulated or sample metrics.</p>
+          <div id="ov-results"><p class="note" style="margin:0">Loading stored experiments…</p></div>
         </div>
 
         <div class="card">
@@ -88,8 +88,53 @@ export function render(root) {
             ${FEATURES.map((f, i) => `<tr><td class="mono">${i + 1}</td><td>${f.label}</td><td class="mono">${f.formula}</td></tr>`).join('')}
           </tbody></table>
           <p class="note">Computed outside the network and clamped to [−1, 1]. Features 4–5 already encode where the gap is
-          relative to the bird; Phase 5 includes a raw-input control to measure how much this helps small models.</p>
+          relative to the bird, so discovery results hold for these inputs only. A raw-input control (absolute positions)
+          is still to be built.</p>
         </div>
       </div>
     </div>`;
+  showResults(root.querySelector('#ov-results'));
+}
+
+/** Smallest viable model of each finished discovery experiment in IndexedDB (real runs only). */
+async function showResults(box) {
+  const none = 'No finished discovery experiments in this browser yet. Run one in Autonomous Discovery. The lab never shows simulated or sample metrics.';
+  if (!db.isStorageAvailable()) {
+    box.innerHTML = `<p class="note" style="margin:0">${none}</p>`;
+    return;
+  }
+  try {
+    const { planDiscovery, summarizeDiscovery } = await import('../../discovery/pipeline.js');
+    const done = (await db.listExperiments('discovery')).filter((x) => x.status === 'finished').slice(0, 5);
+    if (!done.length) {
+      box.innerHTML = `<p class="note" style="margin:0">${none}</p>`;
+      return;
+    }
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Experiment</th><th>Baseline</th><th>Smallest viable</th></tr></thead>';
+    const body = document.createElement('tbody');
+    for (const x of done) {
+      const s = summarizeDiscovery(planDiscovery(x.options), x.results, x.options, { stoppedAfter: x.stoppedAfter ?? null });
+      const sv = s.smallestViable.overall;
+      const row = document.createElement('tr');
+      const cells = [
+        x.title,
+        `${s.baseline.architecture}: ${s.baseline.test?.score.mean.toFixed(1) ?? '—'} pipes`,
+        sv ? `${sv.params} params (${sv.approach}): ${sv.rep.test.score.mean.toFixed(1)} pipes` : 'none passed',
+      ];
+      for (const c of cells) {
+        const td = document.createElement('td');
+        td.textContent = c;
+        row.appendChild(td);
+      }
+      body.appendChild(row);
+    }
+    table.appendChild(body);
+    const note = document.createElement('p');
+    note.className = 'note';
+    note.textContent = 'Smallest level whose best-on-validation network scores ≥ 95% of the baseline on the same unseen test seeds. Details in Autonomous Discovery.';
+    box.replaceChildren(table, note);
+  } catch (err) {
+    box.textContent = `Could not read experiments: ${err.message}`;
+  }
 }

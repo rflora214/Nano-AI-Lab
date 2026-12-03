@@ -6,7 +6,7 @@ const DB_VERSION = 1;
 export const STORES = Object.freeze({
   checkpoints: 'checkpoints', // { id: sessionId, savedAt, generation, reason, summary, checkpoint }
   models: 'models', // { id, name, version, createdAt, architecture, counts, source, model }
-  experiments: 'experiments', // used from Phase 5
+  experiments: 'experiments', // { id, kind: 'discovery', title, createdAt, updatedAt, status, options, results }
 });
 
 let dbPromise = null;
@@ -101,4 +101,22 @@ export async function saveModel({ name, model, source = 'training' }) {
 export async function listModels() {
   const all = await getAll(STORES.models);
   return all.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// ---------------------------------------------------------------- experiments
+
+/**
+ * Store (or overwrite) an experiment record: { id, kind, title, createdAt, updatedAt, status,
+ * options, results }. Discovery results are keyed by task, so a stopped run can be resumed.
+ */
+export function saveExperiment(record) {
+  return put(STORES.experiments, { ...record, updatedAt: Date.now() });
+}
+
+export const getExperiment = (id) => get(STORES.experiments, id);
+export const deleteExperiment = (id) => remove(STORES.experiments, id);
+
+export async function listExperiments(kind = null) {
+  const all = await getAll(STORES.experiments);
+  return all.filter((e) => !kind || e.kind === kind).sort((a, b) => b.createdAt - a.createdAt);
 }

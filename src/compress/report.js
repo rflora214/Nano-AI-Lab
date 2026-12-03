@@ -69,6 +69,7 @@ export function measureModel(net, { config, seeds, cap, scoreTarget, scheme = 'f
     survivalSteps: evaluation.survivalSteps.mean,
     episodeCap: evaluation.episodeCap,
     seeds: { first: seeds[0], count: seeds.length },
+    scores: evaluation.episodes.map((e) => e.score), // one per seed, in seed order (for paired comparisons)
   };
 }
 
