@@ -144,6 +144,7 @@ export function runCompressionJob(job, progress = () => {}) {
   let scheme = 'float32';
   let quantization = null;
   const details = {};
+  const methodStart = performance.now(); // method time (incl. fine-tuning), without the before/after evaluation
 
   switch (job.method) {
     case 'distill':
@@ -235,6 +236,7 @@ export function runCompressionJob(job, progress = () => {}) {
       throw new Error(`Unhandled method ${job.method}`);
   }
 
+  const methodMs = performance.now() - methodStart;
   progress({ stage: 'evaluate', message: `Measuring the result on the same ${seeds.length} test episodes` });
   const afterMeasure = measure(after, scheme);
   const comparison = compareMeasurements(before, afterMeasure);
@@ -244,6 +246,7 @@ export function runCompressionJob(job, progress = () => {}) {
     source: 'compression',
     gameConfig: config,
     trainerConfig: { maxScorePerEpisode: job.cap },
+    trainingMs: methodMs, // this compression step only (the parent's training is not included)
     compression: {
       method: job.method,
       options: job.options ?? {},
@@ -265,6 +268,7 @@ export function runCompressionJob(job, progress = () => {}) {
     log,
     details,
     elapsedMs,
+    methodMs,
     model: serializeModel(after, resultMetadata),
   };
 }

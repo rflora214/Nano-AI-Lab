@@ -14,19 +14,20 @@ import { DEFAULT_PRESETS } from '../../discovery/candidates.js';
 import { discoveryCSV, discoveryJSON } from '../../discovery/export.js';
 import { WorkerPool, InProcessPool, defaultWorkerCount } from '../../workers/pool.js';
 import { createParamsChart } from '../charts/paramsChart.js';
+import { loadLabSettings } from '../../core/labSettings.js';
 
 const FORM_KEY = 'nanoai.discoveryForm.v1';
 const TRAIN = '__train__';
 const APPROACH_IDS = Object.keys(APPROACHES);
 
-const defaultForm = () => ({
+const defaultForm = (lab = loadLabSettings()) => ({
   baselineId: null,
   trainArch: '5-64-32-1', trainEnv: 'controlled', trainDifficulty: 'normal', trainGenerations: 150,
-  cap: 200, testEpisodes: 100, screeningEpisodes: 100, tolerancePct: 5,
+  cap: lab.cap, testEpisodes: lab.evalEpisodes, screeningEpisodes: 100, tolerancePct: lab.tolerancePct,
   presets: [...DEFAULT_PRESETS], perceptronMax: 5, perceptronMin: 1,
   approaches: [...APPROACH_IDS], independentRuns: 2,
   maxGenerations: 100, populationSize: 200, daggerRounds: 2, epochs: 30,
-  stopAfter: 0, workers: defaultWorkerCount(),
+  stopAfter: 0, workers: lab.workers ?? defaultWorkerCount(),
 });
 
 function loadForm() {

@@ -2,7 +2,7 @@
 
 A browser-based lab that searches for the smallest neural network, measured in trainable parameters, that can autonomously master a custom Flappy Bird game. The full specification is in [SPEC.md](SPEC.md).
 
-> **Status:** Phases 1–5 implemented: game engine, environments, perception, rendering, human play, a neural network engine written from scratch, neuroevolution (command line and browser, in visual, accelerated and headless modes), model compression (distillation, pruning, layer reduction, input elimination, parameter sharing, quantization) and autonomous discovery of the smallest viable network. The remaining dashboard pages (Phase 6: inspector, benchmarking, repository, history, settings) are still to be built. Measured results are in the compression and discovery sections below.
+> **Status:** Phases 1–6 implemented: game engine, environments, perception, rendering, human play, a neural network engine written from scratch, neuroevolution (command line and browser, in visual, accelerated and headless modes), model compression (distillation, pruning, layer reduction, input elimination, parameter sharing, quantization), autonomous discovery of the smallest viable network, and the research dashboard (network inspector, benchmarking with a Pareto frontier, model repository, experiment history, settings). Phase 7 (testing, optimization, documentation) remains. Measured results are in the compression and discovery sections below.
 
 ## Requirements
 
@@ -64,7 +64,11 @@ src/compress/   quantize.js, binary.js (compact model format), prune.js, share.j
                 distill.js (distillation, DAgger), report.js (measurements), jobs.js
 src/discovery/  candidates.js (candidate levels), candidate.js (one training / distillation task),
                 pipeline.js (protocol, verdicts, resume), export.js (CSV / JSON)
-src/ui/         app.js, router.js, store.js, views/ (overview, arena, training, compression, discovery), charts/
+src/bench/      benchmark.js (agents x environments, derived metrics, Pareto frontier, champions, CSV / JSON)
+src/nn/graph.js network graph, manual weight editing, activation traces (inspector)
+src/core/labSettings.js  lab-wide evaluation defaults (Settings)
+src/ui/         app.js, router.js, store.js, dom.js, views/ (overview, arena, training, compression, discovery,
+                inspector, benchmarking, repository, history, settings), charts/ (line, params, scatter, bar)
 tests/          unit tests
 scripts/        command-line tools (train.js, compress.js, discover.js, verify-feasibility.js);
                 lib/ runs the browser's worker pool on Node worker_threads
@@ -294,6 +298,41 @@ What the runs show:
   - Against the weak dynamic baseline, distilled students inherit its weaknesses at 15–241 parameters (65–104 pipes). At 2–4 parameters they score 186–196 pipes, because they are too small to copy its mistakes.
 - **Tiny networks are found almost by chance.** Several 2-parameter networks with a bias reached the cap in **generation 1**: a random population of 200 already contains a solver. For networks this small, neuroevolution works as random search, so "trained" means "selected" here.
 - **Limits of these results.** One baseline per setting and one seed per run, in the normal difficulty only. Many representatives sit at the cap, so the passing sizes cannot be ranked against each other. Hard / extreme difficulty and raw (unnormalized) inputs are the obvious next experiments.
+
+## Dashboard, repository and benchmarking (Phase 6)
+
+**Benchmarking.** Pick any saved networks plus the random agent and the HARDCODED rule, then press **Run benchmark**. Every agent plays the same test seeds (20,000 + offset), at the same episode cap, in each chosen environment (controlled and/or dynamic, default game config with a difficulty preset). One worker task runs per (agent, environment); results don't depend on the number of workers (tested).
+
+| Measured per agent and environment | Notes |
+|---|---|
+| Mean, median, std, min, max, bootstrap 95% CI | pipes passed |
+| Success rate | share of episodes reaching the target (default: the cap) |
+| Survival duration | mean steps alive |
+| Trainable / total / nonzero parameters, binary and JSON bytes, ops per decision | networks only |
+| Latency per decision | median policy call including perception, timed on the same world states for every agent (driven by the rule agent, so states never depend on the agent measured); the network-only latency is kept in the JSON |
+| Training duration | wall-clock time recorded with the model: summed generation times for neuroevolution, the method time for a compression step, training time for discovery candidates. Older models show "not recorded". |
+
+Derived, against a reference network you choose (default: the largest selected):
+
+- **Performance retention**: mean / reference mean in the same environment, with a **paired** bootstrap 95% CI (pairs share a seed).
+- **Compression ratios**: × fewer trainable parameters, × smaller binary file.
+- **Generalization**: mean in an environment the model was *not* trained on / mean in the one it was (both must be in the benchmark; models trained with other difficulty presets have no "seen" cell).
+- **Pareto frontier** of trainable parameters vs mean score, per environment, over networks only. A network is on the frontier when no other has fewer or equal parameters and a higher mean. Overlapping CIs mean the frontier order is not statistically established.
+
+Charts: parameters vs performance with the frontier, controlled vs dynamic, model size, latency, compression vs retention. Finished runs are stored and can be reopened or exported (CSV, JSON).
+
+**Model Repository.** Models grouped by name with versions (saving under an existing name adds a version; weights are never rewritten). For each model: architecture and activations, parameter counts, bytes, ops, training conditions, training-history chart, compression lineage with the last before/after measurement, and every benchmark it took part in. Rename, add notes, export JSON, import several JSON files at once, delete, and export the whole list as CSV.
+- **Champions** are derived from measurements only: per benchmark setting (environment / difficulty / cap / episodes), the network with the highest mean in the most recent finished benchmark of that setting; ties go to fewer parameters.
+
+**Network Inspector.** The graph of any saved network: inputs (by feature name), hidden layers, output, every connection (color = sign, width = |w| relative to its layer), pruned connections (dashed), shared values. While the network plays the game, neuron fills show live activations and the output shows z and the flap decision.
+- **Manual editing.** Select a neuron (click, or the keyboard-accessible list) to edit its bias and incoming weights. Edits are stored as float32. Editing a shared value changes every tied slot; pruned slots can't be edited. **Compare on validation seeds** plays the stored and edited networks on the same 30 validation episodes; any further edit, revert or model switch discards the shown result and any comparison still running.
+- An edited network is **no longer purely learned**: it is saved as a new version named "… (edited)", with source `manual-edit` and every hand-set value listed in its metadata. The original is never changed.
+
+**Experiment History.** Every stored discovery run, benchmark, compression run (recorded automatically from now on) and training checkpoint, with its measured result. Export each as CSV / JSON, a summary CSV of all records, or everything (experiments and checkpoints) as one JSON file. Stopped runs are kept.
+
+**Settings.** Lab-wide defaults: evaluation episodes (100), episode cap, allowed degradation (5%), success target, benchmark difficulty, environments and test-seed offset, and worker count. They seed new Compression, Discovery and Benchmarking forms; "apply to existing forms" updates saved forms too. The seed *ranges* are fixed by design. Storage: per-store counts and clearing, browser quota, full backup / restore (one JSON file; the whole file is validated first and written in one transaction, so a failed restore writes nothing; restore never deletes), and a reset of interface preferences.
+
+**Overview** now includes a research dashboard drawn from stored runs: the latest benchmark's Pareto frontier and controlled vs dynamic results, compression vs retention for every stored compression run, and independent vs distilled networks per level from the latest discovery run. Fitness vs generation is charted live in AI Training and stored with each saved champion.
 
 ## Seeds and statistics
 
