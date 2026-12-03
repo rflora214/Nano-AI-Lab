@@ -51,12 +51,25 @@ function template(config) {
   </div>
 
   <div class="arena">
-    <div class="stage">
-      <canvas id="game" width="400" height="600" aria-label="Game canvas. Press Space, click or tap to flap."></canvas>
-      <div class="controls">
-        <label class="check" for="sel-player" style="flex:1">Player
-          <select id="sel-player" style="flex:1;min-width:0"></select></label>
+      <div class="card" id="player-card">
+        <div class="card-head"><h2>Player</h2><span class="note" id="model-count" style="margin:0"></span></div>
+        <div class="seg" role="radiogroup" aria-label="Built-in players">
+          <label><input type="radio" name="player" value="human"> Human</label>
+          <label><input type="radio" name="player" value="rule"> Rule-based <span class="faint">(hardcoded)</span></label>
+          <label><input type="radio" name="player" value="random"> Random</label>
+        </div>
+        <input type="text" id="model-filter" class="model-filter" placeholder="Filter saved models (name, architecture, source)…" aria-label="Filter saved models" hidden>
+        <div class="model-list" id="model-list" role="radiogroup" aria-label="Saved models"></div>
+        <p class="note" id="player-loaded" role="status"></p>
+        <p class="note" id="player-note"></p>
+        <div id="training-settings" hidden>
+          <p class="note" id="settings-comparison"></p>
+          <button class="btn small" id="btn-training-settings">Use training settings</button>
+          <p class="note">Applies the saved game configuration and resets this game.</p>
+        </div>
       </div>
+    <div class="stage">
+      <canvas tabindex="0" id="game" width="400" height="600" aria-label="Game canvas. Press Space, click or tap to flap."></canvas>
       <div class="controls">
         <button class="btn primary" id="btn-start">Start</button>
         <button class="btn" id="btn-pause">Pause</button>
@@ -69,7 +82,7 @@ function template(config) {
       <div class="kbd-hint"><kbd>Space</kbd> / <kbd>↑</kbd> / click / tap = flap · <kbd>P</kbd> pause · <kbd>R</kbd> restart</div>
     </div>
 
-    <div>
+    <div class="arena-details">
       <div class="card">
         <div class="card-head"><h2>Game state</h2><span class="badge" id="st-state">ready</span></div>
         <div class="stats">
@@ -86,7 +99,6 @@ function template(config) {
           <div class="stat"><div class="k">Model output</div><div class="v small mono" id="st-output">—</div></div>
           <div class="stat"><div class="k">Decision source</div><div class="v small" id="st-source">human input</div></div>
         </div>
-        <p class="note" id="player-note"></p>
       </div>
 
       <div class="card">
@@ -144,6 +156,40 @@ function modelScoreNote(metadata) {
   return 'No recorded score.';
 }
 
+/** Best known mean score (pipes) of a saved model, or null. */
+function modelScore(metadata) {
+  const v = metadata.compression?.after?.score?.mean ?? metadata.championValidation?.mean;
+  return Number.isFinite(v) ? v : null;
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (ch) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+function modelRow(rec, checked) {
+  const meta = rec.model?.metadata ?? {};
+  const gc = meta.gameConfig;
+  const score = modelScore(meta);
+  const date = new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const details = [
+    `${rec.counts?.trainable?.toLocaleString() ?? '?'} params`,
+    rec.architecture,
+    gc ? `${gc.environment.mode}/${gc.difficulty}` : null,
+    date,
+  ].filter(Boolean).map(escapeHtml).join(' · ');
+  return `
+    <label class="model-row" title="${escapeHtml(`${rec.name} v${rec.version}`)}">
+      <input type="radio" name="player" value="model:${escapeHtml(rec.id)}"${checked ? ' checked' : ''}>
+      <span class="model-main">
+        <span class="model-name">${escapeHtml(rec.name)} <span class="faint">v${rec.version}</span></span>
+        <span class="model-meta">${details}</span>
+      </span>
+      <span class="model-side">
+        <span class="model-score${score === null ? ' faint' : ''}">${score === null ? 'no score' : `${score.toFixed(1)} pipes`}</span>
+        ${rec.source ? `<span class="badge muted">${escapeHtml(rec.source)}</span>` : ''}
+      </span>
+    </label>`;
+}
+
 export function render(root) {
   let config = loadGameConfig();
   const prefs = loadUiPrefs();
@@ -175,24 +221,27 @@ export function render(root) {
     random: () => ({ id: 'random', label: 'Random agent', agent: randomAgent(), net: null, source: 'random' }),
   };
 
+  function renderModelList() {
+    const q = $('#model-filter').value.trim().toLowerCase();
+    const shown = q
+      ? models.filter((m) => `${m.name} ${m.architecture ?? ''} ${m.source ?? ''}`.toLowerCase().includes(q))
+      : models;
+    const list = $('#model-list');
+    if (!models.length) list.innerHTML = '<p class="note empty">No saved models yet. Train one in AI Training.</p>';
+    else if (!shown.length) list.innerHTML = '<p class="note empty">No models match the filter.</p>';
+    else list.innerHTML = shown.map((m) => modelRow(m, `model:${m.id}` === player.id)).join('');
+  }
+
+  function syncPlayerRadios() {
+    for (const r of root.querySelectorAll('#player-card input[name="player"]')) r.checked = r.value === player.id;
+  }
+
   async function loadPlayers() {
-    const select = $('#sel-player');
     models = db.isStorageAvailable() ? await db.listModels().catch(() => []) : [];
-    select.replaceChildren();
-    const add = (parent, value, text) => {
-      const o = document.createElement('option');
-      o.value = value;
-      o.textContent = text;
-      parent.appendChild(o);
-    };
-    add(select, 'human', 'Human');
-    add(select, 'rule', 'Rule-based agent (hardcoded)');
-    add(select, 'random', 'Random agent');
-    const group = document.createElement('optgroup');
-    group.label = models.length ? 'Saved models (learned)' : 'Saved models: none yet (train one in AI Training)';
-    for (const m of models) add(group, `model:${m.id}`, `${m.name} v${m.version} · ${m.counts.trainable} params`);
-    select.appendChild(group);
-    select.value = player.id;
+    $('#model-count').textContent = models.length ? `${models.length} saved model${models.length === 1 ? '' : 's'}` : '';
+    $('#model-filter').hidden = models.length <= 5;
+    renderModelList();
+    syncPlayerRadios();
   }
 
   function choosePlayer(value) {
@@ -209,6 +258,7 @@ export function render(root) {
         label: `${rec.name} v${rec.version}`,
         agent: neuralAgent(net, { label: rec.name }),
         net,
+        trainingConfig: metadata.gameConfig ? cloneConfig(metadata.gameConfig) : null,
         source: 'learned network',
         note: `${net.counts().trainable} trainable parameters · ${trained}. ${modelScoreNote(metadata)}`,
       };
@@ -218,8 +268,10 @@ export function render(root) {
     $('#mode-badge').textContent = player.agent ? `Mode: AI Play · ${player.label}` : 'Mode: Human Play';
     $('#st-source').textContent = player.source;
     $('#player-note').textContent = player.agent
-      ? `${player.note ?? player.agent.description} Press Start (or Space) to watch it play; your flaps are ignored.`
+      ? `${player.note ?? player.agent.description} Use the play button (or Space) to watch it play; your flaps are ignored.`
       : '';
+    $('#player-loaded').textContent = player.net ? `Model loaded: ${player.label}` : `Selected: ${player.label}`;
+    syncTrainingSettings();
     newWorld();
   }
 
@@ -354,6 +406,11 @@ export function render(root) {
   // ---------- stats ----------
   const features = new Float64Array(FEATURES.length);
   function updateStats(force) {
+    $('#btn-start').textContent = state === 'paused' ? 'Resume' : state === 'over' ? 'Play again'
+      : state === 'playing' ? 'Playing' : player.net ? 'Watch model play' : player.agent ? 'Watch agent play' : 'Start';
+    $('#btn-start').disabled = state === 'playing';
+    $('#btn-pause').disabled = state !== 'playing';
+    $('#btn-restart').disabled = state === 'ready';
     lastStatsAt = performance.now();
     const b = world.birds[0];
     const stateEl = $('#st-state');
@@ -393,7 +450,29 @@ export function render(root) {
   }
 
   // ---------- settings ----------
+  function syncTrainingSettings() {
+    const trained = player.trainingConfig;
+    $('#training-settings').hidden = !trained;
+    if (!trained) return;
+    const keys = Object.keys(trained).filter((key) => key !== 'seed' && key !== 'gameSpeed');
+    const differences = keys.filter((key) => JSON.stringify(trained[key]) !== JSON.stringify(config[key]));
+    const matches = differences.length === 0;
+    $('#settings-comparison').textContent = `Training settings: ${trained.environment.mode}/${trained.difficulty}. ` +
+      `Current settings: ${config.environment.mode}/${config.difficulty}. ` +
+      (matches ? 'Game settings match.' : `Different settings: ${differences.join(', ')}.`);
+    $('#btn-training-settings').disabled = matches;
+  }
+
+  $('#btn-training-settings').addEventListener('click', () => {
+    if (!player.trainingConfig) return;
+    applyConfig((c) => {
+      const { seed, gameSpeed } = c;
+      Object.assign(c, cloneConfig(player.trainingConfig), { seed, gameSpeed });
+    });
+  });
+
   function syncForm() {
+    syncTrainingSettings();
     $('#sel-env').value = config.environment.mode;
     $('#sel-diff').value = config.difficulty;
     for (const s of SLIDERS) {
@@ -435,6 +514,8 @@ export function render(root) {
       state = 'ready';
       world = createWorld(config);
       pendingFlap = false;
+      policy = null;
+      lastOutput = NaN;
       accumulator = 0;
       lastFlapStep = -Infinity;
     }
@@ -478,7 +559,10 @@ export function render(root) {
   };
   document.addEventListener('visibilitychange', onVisibility);
 
-  $('#sel-player').addEventListener('change', (e) => choosePlayer(e.target.value));
+  $('#player-card').addEventListener('change', (e) => {
+    if (e.target.name === 'player') choosePlayer(e.target.value);
+  });
+  $('#model-filter').addEventListener('input', renderModelList);
   loadPlayers();
 
   syncForm();
