@@ -8,7 +8,7 @@ const PHASES = [
   [1, 'Game physics, environments, perception, Canvas rendering, human play', true],
   [2, 'Neural network engine and neuroevolution (headless; UI in Phase 3)', true],
   [3, 'Visual, accelerated and headless training (Web Workers), checkpoints, AI play', true],
-  [4, 'Model compression and knowledge distillation', false],
+  [4, 'Model compression and knowledge distillation', true],
   [5, 'Autonomous minimal-parameter discovery', false],
   [6, 'Dashboard, model repository, benchmarking', false],
   [7, 'Testing, optimization, documentation', false],

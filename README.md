@@ -60,9 +60,11 @@ src/eval/       agents.js (random / rule-based / neural), evaluator.js
 src/workers/    eval.worker.js (module worker), tasks.js (task handlers), pool.js (worker pool)
 src/training/   session.js (execution modes, pause / stop, checkpoints), registry.js
 src/storage/    db.js (IndexedDB: checkpoints, models, experiments)
-src/ui/         app.js, router.js, store.js, views/ (overview, arena, training), charts/
+src/compress/   quantize.js, binary.js (compact model format), prune.js, share.js,
+                distill.js (distillation, DAgger), report.js (measurements), jobs.js
+src/ui/         app.js, router.js, store.js, views/ (overview, arena, training, compression), charts/
 tests/          unit tests
-scripts/        command-line tools (train.js, verify-feasibility.js)
+scripts/        command-line tools (train.js, compress.js, verify-feasibility.js)
 ```
 
 ## Game engine (Phase 1)
@@ -157,6 +159,72 @@ Open **AI Training**, configure the network, environment and evolution settings,
   - Early generations are short, and per-task overhead (posting the template, unpacking genomes) dominates them.
   - Throughput saturated at about 3.2× with ~4 workers while the machine was under heavy background load.
 - Tiny networks train in about a second on any mode.
+
+## Model compression (Phase 4)
+
+Open **Model Compression**, pick a saved model (or import a model JSON file), choose a method and press **Run**. From the command line:
+
+```bash
+node scripts/compress.js --model exports/baseline-dynamic-normal.json --method magnitudePrune --fraction 0.9
+node scripts/compress.js --model <file> --method quantize --scheme int8 --out exports/int8.json
+```
+
+| Method | What it removes |
+|---|---|
+| Knowledge distillation | Trains a student of any architecture to copy the source, from states the source visits. Optional DAgger rounds add states the student visits, labeled by the source. |
+| Layer reduction | Removes the last hidden layer (5-64-32-1 → 5-64-1), then distills. |
+| Weight pruning | Masks the smallest weights. Neurons and inputs left with no outgoing weights are then removed, which changes nothing about the output. |
+| Neuron pruning | Removes the least important hidden neurons (mean \|activation\| × outgoing weight). |
+| Input elimination | Removes inputs one at a time, least important first. A removal is kept only if the validation score stays within the tolerance (default 5%). |
+| Parameter sharing | Ties weights into k shared values (1-D k-means), so the trainable count is k plus the biases. |
+| Quantization | Float16, INT8, and INT4 / INT2 (experimental), with one scale per tensor. **Bytes only: parameter counts never change.** |
+
+- **Fine-tuning.** After pruning or sharing, the network is fine-tuned by distillation from the source.
+- **Choosing the training method.** Flaps are rare (about 3.5% of states), so a student can get a low loss by never flapping. There are four training methods: soft labels or logit matching, each with or without flap states oversampled to 25%. Which one works differs from model to model.
+  - **Auto (default):** trains one candidate per method, plus the network without fine-tuning, and keeps the best on **validation** seeds.
+  - The **test** seeds are used only for the before/after report.
+  - The log shows every candidate's validation score. It also shows the share of the teacher's flaps the student copies; agreement alone hides missed flaps.
+- **Seeds:**
+  - Distillation and fine-tuning data come from training seeds 5,000+.
+  - Choices made inside a method use validation seeds.
+  - Before and after are both measured on the same unseen test seeds, under the same game config and episode cap.
+- **Sizes reported:**
+  - total, trainable and nonzero parameters
+  - the JSON file
+  - a compact binary file (8-byte header, 4 bytes per layer, pruning bitmap, sharing indices, scales and packed values; it round-trips and is tested)
+  - the packed values alone
+  - operations per decision
+  - measured latency
+- **Sharing has a storage cost.** It cuts the trainable count, but the binary file stores a 2-byte index per connection, so the file shrinks much less than the parameter count.
+- **Chaining.** Save a result and compress it again (e.g. prune → quantize). Each model records its lineage, and the Game Arena can play every saved model.
+
+**Measured on the 5-64-32-1 dynamic / normal baseline** (100 unseen test episodes, cap 200; the baseline scores 64.6 pipes, bootstrap 95% CI 51.8–78.1):
+
+| Method | Result | Trainable params | Binary bytes | Mean pipes [95% CI] | Retention |
+|---|---|---|---|---|---|
+| Quantize Float16 | 5-64-32-1 | 2,497 | 5,015 | 63.1 [50.3, 76.3] | 98% |
+| Quantize INT8 | 5-64-32-1 | 2,497 | 2,544 | 67.8 [53.9, 82.3] | 105% |
+| Quantize INT4 | 5-64-32-1 | 2,497 | 1,296 | 10.6 [8.4, 13.0] | 16% |
+| Quantize INT2 | 5-64-32-1 | 2,497 | 672 | 0.1 [0.0, 0.2] | 0% |
+| Weight pruning 50% | 5-64-17-1 | 807 | 3,438 | 71.3 [57.0, 86.0] | 110% |
+| Weight pruning 90% | 5-15-2-1 | 43 | 209 | 71.9 [55.2, 89.2] | 111% |
+| Weight pruning 97% | 1-3-2-1 | 12 | 72 | 181.1 [171.4, 189.9] | 280% |
+| Neuron pruning 75% | 5-16-8-1 | 241 | 985 | 69.0 [54.0, 84.1] | 107% |
+| Sharing, 16 values | 5-64-32-1 | 113 | 5,467 | 68.9 [54.6, 83.6] | 107% |
+| Sharing, 4 values | 5-64-32-1 | 101 | 5,419 | 39.1 [29.4, 49.3] | 61% |
+| Layer reduction | 5-64-1 | 449 | 1,813 | 64.9 [51.3, 79.3] | 100% |
+| Distillation + 2 DAgger | 5-8-1 | 57 | 245 | 86.8 [70.3, 102.4] | 134% |
+| Distillation + 2 DAgger | 5-2-1 | 15 | 77 | 77.5 [61.7, 92.6] | 120% |
+| Input elimination | 4-64-32-1 (no birdY) | 2,433 | 9,753 | 82.8 [67.4, 98.5] | 128% |
+
+Notes on these numbers:
+
+- **Retention above 100% means the student beat its teacher.** The baseline is a weak, imperfect policy: the hardcoded rule scores about 195 here.
+  - Students are trained to copy the teacher's decisions with balanced data, and the best candidate is kept on validation seeds. That can remove some of the teacher's errors.
+  - The 97%-pruned network kept only one input, the distance to the lower gap edge. That is the same single input the hardcoded rule uses.
+- **Many confidence intervals overlap the baseline's**, so most "improvements" between 100% and 135% are not distinguishable from equal performance at 100 episodes.
+- **INT4 and INT2 fail** without quantization-aware training. Float16 and INT8 are safe here.
+- **These are single runs (seed 1) on one baseline.** Phase 5 repeats them systematically.
 
 ## Seeds and statistics
 

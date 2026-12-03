@@ -62,6 +62,12 @@ test('gradient check: mixed activations, multiple outputs, MSE', () => {
   assertGradientsMatch(net, inputs, targets, 'mse');
 });
 
+test('gradient check: logit matching (loss on the output pre-activation)', () => {
+  const net = initializeNetwork(new Network(parseArchitecture('5-4-3-1')), new Rng(7));
+  const { inputs, targets } = dataset(new Rng(8), 8, 5, 1);
+  assertGradientsMatch(net, inputs, targets.map((t) => [4 * t[0] - 2]), 'logit');
+});
+
 test('gradient check: sigmoid output with binary cross-entropy', () => {
   const net = initializeNetwork(new Network(parseArchitecture('5-4-1')), new Rng(5));
   const { inputs, targets } = dataset(new Rng(6), 8, 5, 1);

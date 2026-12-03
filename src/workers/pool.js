@@ -14,12 +14,12 @@ export class InProcessPool {
     this.kind = 'in-process';
   }
 
-  async run(type, payload) {
+  async run(type, payload, transfer, { onProgress } = {}) {
     // Yield a full macrotask (not just a microtask) so timers, input and rendering can run
     // between tasks, like they do with real workers. Otherwise a training loop on this pool
     // would never let the event loop breathe and would freeze the page.
     await yieldToEventLoop();
-    return runTask(type, payload).result;
+    return runTask(type, payload, { progress: onProgress }).result;
   }
 
   terminate() {}
@@ -51,10 +51,11 @@ export class WorkerPool {
     this.idle.push(worker);
   }
 
-  run(type, payload, transfer = []) {
+  /** @param {{ onProgress?: (p: object) => void }} [options] */
+  run(type, payload, transfer = [], { onProgress = null } = {}) {
     if (this.terminated) return Promise.reject(new Error('Pool terminated'));
     return new Promise((resolve, reject) => {
-      this.queue.push({ id: this.nextId++, type, payload, transfer, resolve, reject });
+      this.queue.push({ id: this.nextId++, type, payload, transfer, resolve, reject, onProgress });
       this.dispatch();
     });
   }
@@ -63,14 +64,22 @@ export class WorkerPool {
     while (this.idle.length && this.queue.length) {
       const worker = this.idle.pop();
       const task = this.queue.shift();
-      this.pending.set(task.id, { resolve: task.resolve, reject: task.reject, worker });
+      this.pending.set(task.id, { resolve: task.resolve, reject: task.reject, onProgress: task.onProgress, worker });
       worker.postMessage({ id: task.id, type: task.type, payload: task.payload }, task.transfer);
     }
   }
 
-  onMessage(worker, { id, ok, result, error }) {
+  onMessage(worker, { id, ok, result, error, progress }) {
     const p = this.pending.get(id);
     if (!p) return;
+    if (progress !== undefined) {
+      try {
+        p.onProgress?.(progress);
+      } catch (err) {
+        console.error('[pool] progress listener failed', err);
+      }
+      return;
+    }
     this.pending.delete(id);
     this.idle.push(worker);
     if (ok) p.resolve(result);

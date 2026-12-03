@@ -5,6 +5,7 @@
 
 import { deserializeModel } from '../nn/serialize.js';
 import { evaluateGenomes, validateGenome, validationScores } from '../evolution/evaluate.js';
+import { runCompressionJob } from '../compress/jobs.js';
 
 // Deserialized templates are cached by their JSON text, so a template is parsed once per worker.
 const templateCache = new Map();
@@ -51,11 +52,21 @@ export const TASKS = {
   validationScores({ template, episodeConfig, seeds, genome }) {
     return { result: validationScores(templateFrom(template), episodeConfig, seeds, genome) };
   },
+
+  /** Compression job (see compress/jobs.js); reports progress while it runs. */
+  compress(job, { progress }) {
+    return { result: runCompressionJob(job, progress) };
+  },
 };
 
-export function runTask(type, payload) {
+/**
+ * @param {string} type
+ * @param {object} payload
+ * @param {{ progress?: (p: object) => void }} [context]
+ */
+export function runTask(type, payload, { progress = () => {} } = {}) {
   const handler = TASKS[type];
   if (!handler) throw new Error(`Unknown task "${type}"`);
-  const out = handler(payload);
+  const out = handler(payload, { progress });
   return out && 'result' in out ? out : { result: out };
 }

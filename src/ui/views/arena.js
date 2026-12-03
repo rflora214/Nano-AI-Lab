@@ -132,6 +132,18 @@ function template(config) {
   </div>`;
 }
 
+/** What is known about a saved model's performance, from its metadata. */
+function modelScoreNote(metadata) {
+  const c = metadata.compression;
+  if (c) {
+    const steps = (metadata.lineage ?? []).map((l) => l.method).join(' → ');
+    return `Compressed (${steps}) from ${c.parent.architecture}: test mean ${c.after.score.mean.toFixed(1)} pipes ` +
+      `vs ${c.before.score.mean.toFixed(1)} before, on ${c.after.score.n} episodes.`;
+  }
+  if (metadata.championValidation) return `Champion validation: ${metadata.championValidation.mean.toFixed(1)} pipes.`;
+  return 'No recorded score.';
+}
+
 export function render(root) {
   let config = loadGameConfig();
   const prefs = loadUiPrefs();
@@ -198,8 +210,7 @@ export function render(root) {
         agent: neuralAgent(net, { label: rec.name }),
         net,
         source: 'learned network',
-        note: `${net.counts().trainable} trainable parameters · ${trained}. Champion validation: ` +
-          `${metadata.championValidation ? metadata.championValidation.mean.toFixed(1) : '?'} pipes.`,
+        note: `${net.counts().trainable} trainable parameters · ${trained}. ${modelScoreNote(metadata)}`,
       };
     }
     aiBest = 0;

@@ -7,12 +7,13 @@
 import { Rng } from '../core/rng.js';
 import { getActivation as activationOf } from './activations.js';
 
-const LOSSES = new Set(['bce', 'mse']);
+const LOSSES = new Set(['bce', 'mse', 'logit']);
 
 /**
  * Loss of the network's current output (call net.forward first) and dL/dz of the output layer.
  *   bce: binary cross-entropy on a sigmoid output, computed from the logit for stability.
  *   mse: 0.5 * sum((a - t)^2)
+ *   logit: 0.5 * sum((z - t)^2) on the output PRE-activation (logit matching, for distillation)
  * @returns {number} loss; writes dL/dz into `dzOut`
  */
 export function outputLossAndDelta(net, targets, loss, dzOut) {
@@ -28,6 +29,12 @@ export function outputLossAndDelta(net, targets, loss, dzOut) {
       // log(1 + e^-|z|) form avoids overflow
       total += Math.max(z[o], 0) - z[o] * t + Math.log1p(Math.exp(-Math.abs(z[o])));
       dzOut[o] = a[o] - t;
+    }
+  } else if (loss === 'logit') {
+    for (let o = 0; o < layer.outSize; o++) {
+      const d = z[o] - targets[o];
+      total += 0.5 * d * d;
+      dzOut[o] = d;
     }
   } else if (loss === 'mse') {
     const { df } = activationOf(layer.activation);
