@@ -4,6 +4,7 @@ import { createConfig, applyDifficulty, DIFFICULTY_PRESETS } from '../src/core/c
 import { createWorld, step, runEpisode, nextPipe } from '../src/game/physics.js';
 import { resolveEpisodeParams } from '../src/game/environment.js';
 import { checkFeasibility } from '../src/game/feasibility.js';
+import { ruleBasedAgent } from '../src/eval/agents.js';
 
 // Bit-exact fingerprint of the world state (hashes the raw IEEE-754 bits of every float).
 function fingerprint(world) {
@@ -126,18 +127,13 @@ test('feasibility oracle reports an impossible level as infeasible', () => {
 });
 
 // Sanity check that the game is playable by a simple hand-written rule on the easier presets.
-// (A hardcoded controller, not AI; Phase 2 benchmarks it as the labeled rule-based agent.)
-const ruleController = (w) => {
-  const pipe = nextPipe(w);
-  return pipe ? w.birds[0].y > pipe.gapBottom - w.radius - 12 : w.birds[0].y > w.floorY / 2;
-};
-
+// (The labeled, HARDCODED rule-based agent; not AI.)
 for (const name of ['easy', 'normal']) {
   for (const mode of ['controlled', 'dynamic']) {
     test(`hand-written rule passes many pipes on ${name}/${mode}`, () => {
       const cfg = applyDifficulty(createConfig({ environment: { mode }, limits: { maxScore: 200 } }), name);
       const scores = [];
-      for (let seed = 1; seed <= 20; seed++) scores.push(runEpisode(cfg, seed, ruleController).score);
+      for (let seed = 1; seed <= 20; seed++) scores.push(runEpisode(cfg, seed, ruleBasedAgent().createPolicy(seed)).score);
       const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
       assert.ok(mean >= 50, `mean ${mean.toFixed(1)} scores=${scores.join(',')}`);
     });

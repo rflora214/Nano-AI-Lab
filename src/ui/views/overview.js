@@ -6,7 +6,7 @@ import { FEATURES } from '../../game/perception.js';
 const PHASES = [
   [0, 'Project setup, dev server, Docker', true],
   [1, 'Game physics, environments, perception, Canvas rendering, human play', true],
-  [2, 'Neural network engine and neuroevolution', false],
+  [2, 'Neural network engine and neuroevolution (headless; UI in Phase 3)', true],
   [3, 'Visual, accelerated and headless training (Web Workers)', false],
   [4, 'Model compression and knowledge distillation', false],
   [5, 'Autonomous minimal-parameter discovery', false],

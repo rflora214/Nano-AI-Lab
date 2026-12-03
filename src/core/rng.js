@@ -80,6 +80,17 @@ export class Rng {
     return min + Math.floor(this.float() * (maxExclusive - min));
   }
 
+  /**
+   * Approximately standard-normal sample (Irwin-Hall: sum of 12 uniforms - 6).
+   * Mean 0, variance 1, bounded to [-6, 6]. Uses only exact IEEE-754 additions, so unlike
+   * Box-Muller (log / cos) it is bit-identical across JavaScript engines.
+   */
+  normal() {
+    let s = 0;
+    for (let i = 0; i < 12; i++) s += this.float();
+    return s - 6;
+  }
+
   /** Snapshot of the internal state (for checkpoints). */
   getState() {
     return [this.a, this.b, this.c, this.d];
