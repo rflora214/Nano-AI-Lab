@@ -1,0 +1,22 @@
+# Optional containerized setup. Training runs in the browser either way; containers only
+# serve files (web) and run the unit tests with a pinned Node version (test).
+#
+#   docker compose up web                 -> http://localhost:8090
+#   docker compose run --rm test          -> unit tests
+
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "8090:80"
+    volumes:
+      - ./:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+  test:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - ./:/app:ro
+    command: ["node", "--test"]
+    profiles: ["test"]

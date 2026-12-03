@@ -1,0 +1,14 @@
+{
+  "name": "nano-ai-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-based laboratory for finding the minimum number of trainable parameters an AI needs to master a custom Flappy Bird game.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
