@@ -4,6 +4,7 @@
 // tooltip on hover and on the keyboard (arrow keys). Labels use textContent only.
 // Colors reuse the lab's validated categorical slots (see lineChart.js).
 
+import { observeWidth } from './resize.js';
 import { SERIES_COLORS, niceTicks } from './lineChart.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -206,8 +207,7 @@ export function createScatterChart(container, options) {
     e.preventDefault();
   });
 
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => render()) : null;
-  ro?.observe(container);
+  const stopObserving = observeWidth(container, render);
 
   return {
     /**
@@ -221,7 +221,7 @@ export function createScatterChart(container, options) {
       render();
     },
     destroy() {
-      ro?.disconnect();
+      stopObserving();
       container.replaceChildren();
     },
   };

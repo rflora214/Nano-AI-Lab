@@ -10,6 +10,7 @@ import { createLineChart } from '../charts/lineChart.js';
 import {
   el, fmtInt, fmtNum, fmtBytes, fmtDate, fmtDuration, fmtCI, fmtPct, download, slug, stat, table, modelLabel, modelOrigin,
 } from '../dom.js';
+import { inspectorHref } from '../routes.js';
 
 const MODEL_COLUMNS = ['id', 'name', 'version', 'created', 'architecture', 'total_params', 'trainable_params', 'nonzero_params', 'source',
   'environment', 'difficulty', 'cap', 'scheme', 'json_bytes', 'binary_bytes', 'training_ms', 'lineage'];
@@ -193,7 +194,7 @@ export function render(root, route, params = {}) {
     const head = el('div', { class: 'card-head' }, [
       el('div', {}, [el('h2', { text: modelLabel(rec) }), el('div', { class: 'note', style: 'margin:2px 0 0', text: `${modelOrigin(rec)} · saved ${fmtDate(rec.createdAt)}` })]),
       el('div', { class: 'controls', style: 'margin:0' }, [
-        el('a', { class: 'btn small', href: `#/inspector?model=${encodeURIComponent(rec.id)}`, text: 'Inspect', style: 'text-decoration:none' }),
+        el('a', { class: 'btn small', href: inspectorHref(rec.id), text: 'Inspect', style: 'text-decoration:none' }),
         el('a', { class: 'btn small', href: '#/arena', text: 'Game Arena', title: 'Every saved model is listed in the Game Arena player list', style: 'text-decoration:none' }),
         el('button', { class: 'btn small', text: 'Export JSON', onclick: () => download(`nano-model-${slug(rec.name)}-v${rec.version}.json`, modelToJSON(net, md, 2)) }),
         deleteButton(rec),

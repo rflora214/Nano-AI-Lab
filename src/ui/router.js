@@ -1,6 +1,17 @@
 // Minimal hash router. Each route's view module exports `render(container, route, params) => cleanup?`,
 // where params are the query string of the hash (#/view?key=value).
 
+/**
+ * "#/inspector?model=abc" -> { route: <inspector route>, params: { model: 'abc' } }.
+ * Unknown or empty paths resolve to the fallback route.
+ */
+export function resolveHash(hash, routes, fallback) {
+  const [path, query = ''] = String(hash).replace(/^#\/?/, '').split('?');
+  const id = path || fallback;
+  const route = routes.find((r) => r.id === id) ?? routes.find((r) => r.id === fallback);
+  return { route, params: Object.fromEntries(new URLSearchParams(query)) };
+}
+
 export function createRouter({ routes, outlet, nav, fallback }) {
   let cleanup = null;
   let token = 0;
@@ -10,11 +21,7 @@ export function createRouter({ routes, outlet, nav, fallback }) {
     .join('');
 
   async function navigate() {
-    // "#/inspector?model=abc" -> route "inspector", params { model: "abc" }
-    const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
-    const id = path || fallback;
-    const params = Object.fromEntries(new URLSearchParams(query));
-    const route = routes.find((r) => r.id === id) ?? routes.find((r) => r.id === fallback);
+    const { route, params } = resolveHash(location.hash, routes, fallback);
     const current = ++token;
 
     if (cleanup) {

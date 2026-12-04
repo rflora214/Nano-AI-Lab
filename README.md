@@ -2,7 +2,7 @@
 
 A browser-based lab that searches for the smallest neural network, measured in trainable parameters, that can autonomously master a custom Flappy Bird game. The full specification is in [SPEC.md](SPEC.md).
 
-> **Status:** Phases 1–6 implemented: game engine, environments, perception, rendering, human play, a neural network engine written from scratch, neuroevolution (command line and browser, in visual, accelerated and headless modes), model compression (distillation, pruning, layer reduction, input elimination, parameter sharing, quantization), autonomous discovery of the smallest viable network, and the research dashboard (network inspector, benchmarking with a Pareto frontier, model repository, experiment history, settings). Phase 7 (testing, optimization, documentation) remains. Measured results are in the compression and discovery sections below.
+> **Status:** all seven roadmap phases implemented: game engine, environments, perception, rendering, human play, a neural network engine written from scratch, neuroevolution (command line and browser, in visual, accelerated and headless modes), model compression (distillation, pruning, layer reduction, input elimination, parameter sharing, quantization), autonomous discovery of the smallest viable network, the research dashboard (network inspector, benchmarking with a Pareto frontier, model repository, experiment history, settings), and Phase 7: a wider test suite, a faster forward pass for wide networks (bit-identical results) and this documentation. Measured results are in the compression and discovery sections below.
 
 ## Requirements
 
@@ -27,10 +27,26 @@ Both servers send the `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Poli
 ## Test
 
 ```bash
-npm test                                  # unit tests (node --test)
+npm test                                  # unit tests (node --test), about a minute
 docker compose run --rm test              # same, in a pinned Node 24 container
 node scripts/verify-feasibility.js 20 30  # check that every difficulty preset is solvable
+node scripts/perf.js [--quick]            # micro-benchmarks of the hot paths (see Phase 7)
 ```
+
+What the 185 tests cover (`tests/`):
+
+| Area | Files | Checks |
+|---|---|---|
+| Physics and determinism | physics, determinism, config, perception, rng | integration step, collisions, scoring, bit-exact replays, config validation, feature formulas and clamping, seeded streams |
+| Neural network | network, params, backprop, serialize, graph | forward pass against a plain reference (bit-identical), parameter counts for every spec architecture, pruning / sharing, gradients against numerical ones, lossless JSON round trips, inspector graph and manual edits |
+| Training | evolution, session | operators, adaptive mutation, champion selection on validation seeds, checkpoints that resume bit-identically, all execution modes and mode switches giving identical results |
+| Compression | compress, ui | every method, quantization and the binary format, counts vs bytes, before/after reports |
+| Discovery | discovery | candidate ladder, verdicts and paired CIs, results independent of worker count and task order, resume |
+| Benchmarking and storage | bench, storage | identical conditions for every agent, pool independence, retention / ratios / generalization / Pareto, CSV, champions, backup validation |
+| Interface | ui, resize | every page's module loads and exports `render` (it is not rendered), hash routing, Inspect links resolve to the inspector with the right model id, chart scales, formatters, the chart resize helper (width changes only, deferred and coalesced redraws, cancelled on cleanup) |
+| Statistics and agents | stats, agents | t and bootstrap intervals, success rate, reference agents |
+
+The tests never render a page: no test proves that a page draws correctly or that a model actually opens in the inspector. Pages that need a browser (DOM, canvas, IndexedDB, workers) are checked by hand; the browser-independent logic behind every page lives in DOM-free modules that the tests import.
 
 ## Train from the command line
 
@@ -67,12 +83,30 @@ src/discovery/  candidates.js (candidate levels), candidate.js (one training / d
 src/bench/      benchmark.js (agents x environments, derived metrics, Pareto frontier, champions, CSV / JSON)
 src/nn/graph.js network graph, manual weight editing, activation traces (inspector)
 src/core/labSettings.js  lab-wide evaluation defaults (Settings)
-src/ui/         app.js, router.js, store.js, dom.js, views/ (overview, arena, training, compression, discovery,
-                inspector, benchmarking, repository, history, settings), charts/ (line, params, scatter, bar)
-tests/          unit tests
-scripts/        command-line tools (train.js, compress.js, discover.js, verify-feasibility.js);
+src/ui/         app.js, routes.js, router.js, store.js, dom.js, views/ (overview, arena, training, compression, discovery,
+                inspector, benchmarking, repository, history, settings), charts/ (line, params, scatter, bar, resize)
+tests/          unit tests (node --test)
+scripts/        command-line tools (train.js, compress.js, discover.js, verify-feasibility.js, perf.js);
                 lib/ runs the browser's worker pool on Node worker_threads
 ```
+
+## Architecture
+
+The code is layered so that everything that produces a number runs without a browser:
+
+```
+core/ ─► game/ (physics, perception) ─► nn/ ─► eval/ ─► evolution/ ─► compress/ ─► discovery/
+                                                    └──────────────► bench/
+workers/tasks.js: one entry point for every expensive job (evaluate, validate, compress,
+                  discovery candidate / test, benchmark); runs in a Web Worker, in Node
+                  worker_threads (scripts/), or in-process (tests)
+storage/db.js:    IndexedDB (models, experiments, checkpoints); browser only
+ui/:              views read and write storage, post jobs to a worker pool, and draw the results
+```
+
+- **Pure core.** `core`, `game` (except `renderer` and `input`), `nn`, `eval`, `evolution`, `compress`, `discovery` and `bench` never touch the DOM. The command-line scripts, the workers and the tests import the same modules as the page.
+- **Jobs are plain data.** A worker task receives serialized models, configs and seeds, and returns plain results. Results never depend on the number of workers or the order tasks finish in, which the tests check.
+- **Every reported number comes from a run.** Views only display stored measurements or start new runs; nothing is estimated or filled in.
 
 ## Game engine (Phase 1)
 
@@ -161,7 +195,7 @@ Open **AI Training**, configure the network, environment and evolution settings,
 
 **Performance (measured on this machine, 12 cores):**
 
-- The 5-64-32-1 forward pass takes about 4.4 µs, and the game physics about 0.02 µs per bird-step, so network size dominates the cost.
+- The 5-64-32-1 forward pass takes about 3.6 µs (4.5 µs before Phase 7), and the physics step about 12 ns per live bird-step, so network size dominates the cost.
 - Headless parallel speedup is real but modest. Generations late in a run, where birds survive long, run 3–4× faster than single-threaded. Whole runs ran about 1.5× faster, and one short run was slower (0.8×).
   - Early generations are short, and per-task overhead (posting the template, unpacking genomes) dominates them.
   - Throughput saturated at about 3.2× with ~4 workers while the machine was under heavy background load.
@@ -333,6 +367,40 @@ Charts: parameters vs performance with the frontier, controlled vs dynamic, mode
 **Settings.** Lab-wide defaults: evaluation episodes (100), episode cap, allowed degradation (5%), success target, benchmark difficulty, environments and test-seed offset, and worker count. They seed new Compression, Discovery and Benchmarking forms; "apply to existing forms" updates saved forms too. The seed *ranges* are fixed by design. Storage: per-store counts and clearing, browser quota, full backup / restore (one JSON file; the whole file is validated first and written in one transaction, so a failed restore writes nothing; restore never deletes), and a reset of interface preferences.
 
 **Overview** now includes a research dashboard drawn from stored runs: the latest benchmark's Pareto frontier and controlled vs dynamic results, compression vs retention for every stored compression run, and independent vs distilled networks per level from the latest discovery run. Fitness vs generation is charted live in AI Training and stored with each saved champion.
+
+## Testing, performance and documentation (Phase 7)
+
+**Tests.** The suite grew from 173 to 185 tests (see [Test](#test)). New in this phase: a bit-identity test of the forward pass against a plain reference definition, a check that every page module loads (without rendering it), hash routing and Inspect links, chart scales and formatters, the chart resize helper, and the compression report (quantization changes bytes, never counts).
+
+**Profiling first.** `node scripts/perf.js` times the hot paths. On this machine (12 cores, Node 24), before any change:
+
+| Hot path | Time |
+|---|---|
+| decide(), 5-64-32-1 / 5-16-8-1 / 5-8-1 / 5-1 | 4.5 µs / 0.77 µs / 0.24 µs / 28 ns |
+| perceive() | 24 ns |
+| physics `step()` only, 200 birds, random actions | 0.90 µs per step (12 ns per live bird-step) |
+| population evaluation (`evaluateGenomes`), 5-64-32-1, population 200 × 3 episodes, cap 50 | 180–195 ms |
+
+The population-evaluation row times only the play step of a generation (no selection, mutation or validation). The physics row times `step()` alone: worlds and actions are prepared before the clock starts. An earlier version of `perf.js` also timed world creation and the drawing of 200 random actions per step, and reported 7.1 µs per step (0.035 µs per bird); that number measured mostly the benchmark's own setup and is withdrawn. `physics.js` did not change in Phase 7.
+
+The forward pass of the wide baseline dominates training cost, so that is what was optimized.
+
+**Forward pass.** Wide tanh layers (≥ 8 neurons) now compute all weighted sums first and then apply `Math.tanh` in a separate tight loop; narrow layers keep the original fused loop in a small function that V8 still inlines. The arithmetic and its order are unchanged, so **results are bit-identical**: a test compares every z and activation against a plain reference definition, the existing determinism tests pass, and a training run of the 5-64-32-1 baseline produced the same champion weights and the same per-generation history before and after.
+
+Measured A/B on the same committed tree, alternating runs (median of 3 runs each; the machine had a load average of about 5, so differences under ~5% are noise):
+
+| | Before | After |
+|---|---|---|
+| decide(), 5-64-32-1 | 4.5 µs | 3.6 µs (−20%) |
+| decide(), 5-16-8-1 | 0.77 µs | 0.64 µs (−17%) |
+| decide(), 5-2-1 / 5-1 | 94 ns / 28 ns | 98 ns / 30 ns (within noise, maybe ~2 ns slower) |
+| population evaluation, 5-64-32-1 | 177–194 ms | 137–164 ms (about −20%) |
+
+Tried and rejected: a float64 copy of the weights (no measurable gain, extra memory and a second copy to keep in sync) and splitting every layer's activation loop (made tiny networks about 5–10% slower).
+
+**Removed:** the placeholder page used for unbuilt views (every page now exists). The route table moved to `src/ui/routes.js` so it can be tested without a DOM.
+
+**Fixed:** charts re-rendered inside their `ResizeObserver` callback, which made Chrome log "ResizeObserver loop completed with undelivered notifications" while the layout settled. `src/ui/charts/resize.js` (`observeWidth`) now ignores height-only changes and defers the redraw to the next animation frame. All four chart types use it. The inspector graph keeps its own observer, which follows the same rule (redraw on the next animation frame) but ignores width changes of 4 px or less.
 
 ## Seeds and statistics
 
