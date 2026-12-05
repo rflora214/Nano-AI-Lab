@@ -23,7 +23,7 @@ export const END_REASONS = Object.freeze({
 });
 
 function createBird(y) {
-  return { y, vy: 0, alive: true, score: 0, deathStep: -1, flaps: 0, flapped: false };
+  return { y, vy: 0, alive: true, score: 0, deathStep: -1, flaps: 0, flapped: false, lastFlapStep: -1 };
 }
 
 /**
@@ -145,6 +145,7 @@ export function step(world, actions) {
       b.vy = params.flapVelocity;
       b.flaps++;
       b.flapped = true;
+      b.lastFlapStep = stepIndex;
     }
     b.vy += params.gravity * dt;
     if (b.vy > params.maxFallSpeed) b.vy = params.maxFallSpeed;
