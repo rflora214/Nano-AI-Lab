@@ -1,33 +1,31 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:08.000
-Little bird. Tiny brain. Big question.
-How small can an AI brain get and still play a game? This bird has one decision: flap or glide.
+00:00:00.000 --> 00:00:07.000
+This bird is flown by two numbers. Every frame, they decide one thing: flap or glide.
 
-00:00:08.000 --> 00:00:18.000
-Let the birds try.
-Better performers help create the next generation. This search is called neuroevolution.
+00:00:07.000 --> 00:00:19.000
+Smaller. And in these tests, better.
+Smaller, and in these controlled tests, better: average pipes passed in 100 games the models had never seen.
 
-00:00:18.000 --> 00:00:28.000
-Clues become a decision.
-How fast is the bird falling? Where is the gap? Learned numbers turn those clues into flap or glide.
+00:00:19.000 --> 00:00:31.000
+Many birds try. The best become parents of the next generation. This search is called neuroevolution.
 
-00:00:28.000 --> 00:00:38.000
-Can it work with less?
-Use fewer connections, or store numbers with less precision. Always test whether it still plays well.
+00:00:31.000 --> 00:00:43.000
+Two clues. Two weights.
+Two clues: how fast the bird is falling, and how far it is above the bottom of the gap. Two learned weights decide.
 
-00:00:38.000 --> 00:00:49.000
-Two numbers. 21 bytes.
-The tiny model passed 200 pipes in all 100 controlled test games. The 21-byte file excludes the game and runtime.
+00:00:43.000 --> 00:00:53.000
+Same network. Smaller numbers.
+Or keep the network and store each number in fewer bytes. The file shrank almost four times; the controlled score held.
 
-00:00:49.000 --> 00:00:59.000
-The pleasure of making something tiny.
-As a developer and AI enthusiast, I love making something intelligent fit into a tiny file. That curiosity is why I built this lab.
+00:00:53.000 --> 00:01:03.000
+What the 21 bytes means.
+21 bytes is the model file only. In changing conditions, a simple programmed rule still beat every network.
 
-00:00:59.000 --> 00:01:14.000
-A tiny controller for a real robot.
-A small robot that follows a line. Test a tiny controller on a microcontroller, then compare performance, memory, timing and power with programmed control.
+00:01:03.000 --> 00:01:13.000
+Next: a tiny controller for a real robot.
+Next: test a tiny controller on a line-following robot, and compare it with programmed control. Not yet measured.
 
-00:01:14.000 --> 00:01:20.000
+00:01:13.000 --> 00:01:20.000
 Play. Train. Shrink. Test.
 Start with a bird, and see where your curiosity takes you.

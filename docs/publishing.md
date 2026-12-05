@@ -53,7 +53,7 @@ The documentation captures used Chrome and Safari on macOS on 5 December 2026. S
 
 ## Video and accessible alternatives
 
-[nano-ai-lab-explainer.mp4](media/nano-ai-lab-explainer.mp4) is an 80-second, captioned video combining actual game/training captures with screenshots and explanatory title cards. The robot sequence is a conceptual diagram labeled as a proposed experiment. There is no narration track.
+[nano-ai-lab-explainer.mp4](media/nano-ai-lab-explainer.mp4) is an 80-second, 1920 × 1080 captioned video combining actual game/training captures (the training clip slowed to half speed) with screenshots, measured numbers from the evidence run, and animated title cards. The robot sequence is a conceptual diagram labeled as a proposed experiment. There is no narration track.
 
 The [transcript](explainer.md) and [WebVTT captions](media/explainer.vtt) provide text alternatives. The video has captions built into the picture so it remains understandable when downloaded. The optional caption track can repeat them if enabled. The README links a poster to the MP4 because a repository Markdown page is not a full video player.
 
