@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "docs:build": "node scripts/build-pages.mjs",
+    "docs:check": "node scripts/check-docs.mjs",
+    "docs:evidence": "node scripts/docs-evidence.mjs"
   },
   "engines": {
     "node": ">=20"

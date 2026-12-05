@@ -92,3 +92,43 @@ test('effective weights alias params when there is no pruning or sharing', () =>
   net.setMask(null);
   assert.equal(net.effective, net.params);
 });
+
+// ------------------------------------------------------------------ forward-pass fast path
+
+/** Reference forward pass: the plain definition, one neuron at a time. */
+function referenceForward(net, input) {
+  let prev = Array.from(input);
+  return net.layout.map((l) => {
+    const out = [];
+    for (let o = 0; o < l.outSize; o++) {
+      let s = l.bOffset >= 0 ? net.effective[l.bOffset + o] : 0;
+      for (let i = 0; i < l.inSize; i++) s += net.effective[l.wOffset + o * l.inSize + i] * prev[i];
+      out.push({ z: s, a: activate(l.act, s) });
+    }
+    prev = out.map((x) => x.a);
+    return out;
+  });
+}
+
+test('forward(): the wide-tanh fast path is bit-identical to the plain definition', async () => {
+  const { SPLIT_TANH_MIN_WIDTH } = await import('../src/nn/network.js');
+  const rng = new Rng(11);
+  const w = SPLIT_TANH_MIN_WIDTH;
+  for (const spec of [`5-${w - 1}-1`, `5-${w}-1`, `5-${w + 1}-${w}-1`, '5-64-32-1', '5-16-8-1']) {
+    for (const hidden of ['tanh', 'relu']) {
+      const net = initializeNetwork(new Network(parseArchitecture(spec, { hidden })), new Rng(rng.int(0, 1e6)));
+      assert.equal(net.layout[0].splitTanh, hidden === 'tanh' && net.layout[0].outSize >= w);
+      // Prune some slots too, so the effective-weight path is covered.
+      if (spec === '5-64-32-1') net.setMask(Array.from({ length: net.totalParams }, (_, i) => (i % 7 === 3 ? 0 : 1)));
+      for (let k = 0; k < 40; k++) {
+        const x = Float64Array.from({ length: 5 }, () => rng.range(-1, 1));
+        const ref = referenceForward(net, x);
+        net.forward(x);
+        ref.forEach((layer, l) => layer.forEach(({ z, a }, o) => {
+          assert.ok(Object.is(net.z[l][o], z), `${spec}/${hidden} z[${l}][${o}]`);
+          assert.ok(Object.is(net.a[l][o], a), `${spec}/${hidden} a[${l}][${o}]`);
+        }));
+      }
+    }
+  }
+});

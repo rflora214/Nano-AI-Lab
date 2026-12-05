@@ -3,6 +3,7 @@
 // each bar's end in the text ink (not the series color). Optional log scale for values that span
 // orders of magnitude (bytes, latency). Hover and arrow keys show a per-bar tooltip.
 
+import { observeWidth } from './resize.js';
 import { SERIES_COLORS, niceTicks } from './lineChart.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -189,8 +190,7 @@ export function createBarChart(container, options) {
     e.preventDefault();
   });
 
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => render()) : null;
-  ro?.observe(container);
+  const stopObserving = observeWidth(container, render);
 
   return {
     /** @param {{ label: string, values: Record<string, number>, rows?: Record<string, [string, string][]> }[]} next */
@@ -200,7 +200,7 @@ export function createBarChart(container, options) {
       render();
     },
     destroy() {
-      ro?.disconnect();
+      stopObserving();
       container.replaceChildren();
     },
   };

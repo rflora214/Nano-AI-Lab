@@ -15,6 +15,7 @@ import { deserializeModel, serializeModel } from '../../nn/serialize.js';
 import { networkGraph, setSlotValue, traceForward } from '../../nn/graph.js';
 import { WorkerPool, InProcessPool } from '../../workers/pool.js';
 import { el, fmtInt, fmtNum, fmtCI, stat, modelLabel, modelOrigin } from '../dom.js';
+import { inspectorHref } from '../routes.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const svgNode = (name, attrs = {}, parent = null) => {
@@ -25,6 +26,17 @@ const svgNode = (name, attrs = {}, parent = null) => {
 };
 const POS = 'var(--series-1)';
 const NEG = 'var(--series-2)';
+
+/** Stored models the inspector can show: single-output (flap) networks. */
+export function inspectableModels(records) {
+  return records.filter((m) => m.model?.architecture?.layers?.at(-1)?.size === 1);
+}
+
+/** The model a link asks for if it is inspectable, otherwise the first one (null if none). */
+export function initialModelId(models, requested) {
+  if (!models.length) return null;
+  return models.some((m) => m.id === requested) ? requested : models[0].id;
+}
 
 export function render(root, route, params = {}) {
   let models = [];
@@ -126,14 +138,14 @@ export function render(root, route, params = {}) {
       $('#i-origin').textContent = 'IndexedDB is not available in this browser.';
       return;
     }
-    models = (await db.listModels()).filter((m) => m.model?.architecture?.layers?.at(-1)?.size === 1);
+    models = inspectableModels(await db.listModels());
     const sel = $('#i-model');
     sel.replaceChildren(...models.map((m) => el('option', { value: m.id, text: `${modelLabel(m)} · ${m.architecture} · ${fmtInt(m.counts?.trainable)} params` })));
     if (!models.length) {
       $('#i-origin').textContent = 'No saved models yet. Train one in AI Training and save its champion.';
       return;
     }
-    const id = models.some((m) => m.id === params.model) ? params.model : models[0].id;
+    const id = initialModelId(models, params.model);
     sel.value = id;
     selectModel(id);
   }
@@ -171,7 +183,7 @@ export function render(root, route, params = {}) {
       e.target.value = record.id;
       return;
     }
-    history.replaceState(null, '', `#/inspector?model=${encodeURIComponent(e.target.value)}`);
+    history.replaceState(null, '', inspectorHref(e.target.value));
     selectModel(e.target.value);
   });
   let discardArmed = 0;
@@ -206,7 +218,8 @@ export function render(root, route, params = {}) {
     const width = Math.max(420, box.clientWidth || 600);
     const spacing = maxN > 40 ? 9 : maxN > 20 ? 14 : maxN > 8 ? 22 : 34;
     const r = maxN > 40 ? 3.5 : maxN > 20 ? 5 : 8;
-    const margin = { top: 28, bottom: 14, left: 96, right: 56 };
+    // right: room for the live output label, e.g. "no flap (z -0.83)".
+    const margin = { top: 28, bottom: 14, left: 96, right: 150 };
     const height = margin.top + margin.bottom + Math.max(1, maxN - 1) * spacing + 2 * r;
     const svg = svgNode('svg', { width: String(width), height: String(height), viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `Network graph ${record.architecture}` }, box);
     const colX = (l) => margin.left + (layers.length === 1 ? 0 : (l / (layers.length - 1)) * (width - margin.left - margin.right));
@@ -575,12 +588,14 @@ export function render(root, route, params = {}) {
   raf = requestAnimationFrame(frame);
 
   let lastWidth = 0;
+  let redrawFrame = 0;
   const graphBox = $('#i-graph');
   const ro2 = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
     const w = graphBox.clientWidth;
     if (graph && Math.abs(w - lastWidth) > 4) {
       lastWidth = w;
-      drawGraph();
+      cancelAnimationFrame(redrawFrame);
+      redrawFrame = requestAnimationFrame(() => graph && drawGraph()); // outside the observer callback
     }
   }) : null;
   ro2?.observe(graphBox);
@@ -592,6 +607,7 @@ export function render(root, route, params = {}) {
   return () => {
     revision++; // the view is gone: ignore comparisons still running
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(redrawFrame);
     ro2?.disconnect();
     evalPool?.terminate();
   };

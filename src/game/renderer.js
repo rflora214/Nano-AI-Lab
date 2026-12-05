@@ -57,6 +57,7 @@ export class Renderer {
     ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
 
     this.drawSky(world);
+    this.drawParallax(world);
     for (const pipe of world.pipes) this.drawPipe(world, pipe);
     this.drawGround(world);
 
@@ -85,6 +86,61 @@ export class Renderer {
     }
     ctx.fillStyle = this.skyGradient;
     ctx.fillRect(0, 0, world.width, world.height);
+  }
+
+  drawParallax(world) {
+    const ctx = this.ctx;
+    // Use simulation distance so scenery pauses and resets with the episode.
+    // Each tile repeats seamlessly without consuming the game's random streams.
+    const tileWidth = 800;
+    const repeat = (speed, draw) => {
+      const offset = (world.distance * speed) % tileWidth;
+      for (let x = -offset - tileWidth; x < world.width; x += tileWidth) draw(x);
+    };
+    ctx.save();
+    ctx.fillStyle = 'rgba(211, 230, 255, 0.55)';
+    repeat(0.035, (origin) => {
+      for (let i = 0; i < 24; i++) {
+        const x = origin + (i * 137 + 31) % tileWidth;
+        const y = 20 + ((i * 73) % 260) / 300 * world.floorY * 0.6;
+        const size = i % 5 === 0 ? 2 : 1;
+        ctx.fillRect(x, y, size, size);
+      }
+    });
+
+    ctx.fillStyle = 'rgba(154, 185, 224, 0.09)';
+    repeat(0.12, (origin) => {
+      for (let i = 0; i < 3; i++) {
+        const x = origin + 100 + i * 260;
+        const y = world.floorY * (0.21 + i * 0.085);
+        ctx.beginPath();
+        ctx.ellipse(x, y, 66, 12, 0, 0, Math.PI * 2);
+        ctx.ellipse(x - 20, y - 8, 30, 16, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 16, y - 12, 26, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    const hills = (speed, color, base, rise) => {
+      ctx.fillStyle = color;
+      repeat(speed, (origin) => {
+        const y = world.floorY * base;
+        const height = world.floorY * rise;
+        ctx.beginPath();
+        ctx.moveTo(origin, world.floorY);
+        ctx.lineTo(origin, y);
+        ctx.bezierCurveTo(origin + 100, y, origin + 100, y - height, origin + 200, y - height);
+        ctx.bezierCurveTo(origin + 300, y - height, origin + 300, y, origin + 400, y);
+        ctx.bezierCurveTo(origin + 500, y, origin + 500, y - height * 0.65, origin + 600, y - height * 0.65);
+        ctx.bezierCurveTo(origin + 700, y - height * 0.65, origin + 700, y, origin + tileWidth, y);
+        ctx.lineTo(origin + tileWidth, world.floorY);
+        ctx.closePath();
+        ctx.fill();
+      });
+    };
+    hills(0.22, '#244764', 0.89, 0.2);
+    hills(0.45, '#234e59', 0.98, 0.13);
+    ctx.restore();
   }
 
   drawPipe(world, pipe) {
@@ -136,32 +192,107 @@ export class Renderer {
     ctx.globalAlpha = alpha;
     ctx.translate(world.birdX, bird.y);
     ctx.rotate(tilt * 0.9);
-    ctx.fillStyle = color;
+    // Normalized artwork stays crisp at every canvas size; physics keeps its circular hitbox.
+    ctx.scale(r, r);
+    ctx.lineWidth = 0.09;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const outline = '#493326';
+    const blue = color === COLORS.birdOther;
+    const shade = blue ? '#6579cf' : '#e99a22';
+    const light = blue ? '#dce5ff' : '#fff2a6';
+    ctx.strokeStyle = outline;
+
+    // Two swept tail feathers behind the body.
+    ctx.fillStyle = shade;
     ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    // wing
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    ctx.beginPath();
-    ctx.ellipse(-3, bird.flapped ? -3 : 3, r * 0.55, r * 0.32, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // eye
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(r * 0.35, -r * 0.3, r * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#111';
-    ctx.beginPath();
-    ctx.arc(r * 0.45, -r * 0.3, r * 0.14, 0, Math.PI * 2);
-    ctx.fill();
-    // beak
-    ctx.fillStyle = COLORS.beak;
-    ctx.beginPath();
-    ctx.moveTo(r * 0.7, 0);
-    ctx.lineTo(r * 1.35, r * 0.15);
-    ctx.lineTo(r * 0.7, r * 0.4);
+    ctx.moveTo(-0.68, -0.15);
+    ctx.lineTo(-1.23, -0.43);
+    ctx.quadraticCurveTo(-1.3, -0.05, -1.02, 0.12);
+    ctx.lineTo(-1.25, 0.2);
+    ctx.quadraticCurveTo(-1.08, 0.53, -0.65, 0.38);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+
+    const body = ctx.createLinearGradient(-0.25, -0.9, 0.35, 0.95);
+    body.addColorStop(0, light);
+    body.addColorStop(0.38, color);
+    body.addColorStop(1, shade);
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 0.96, 0.92, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // A cream breast and small crown feathers give the silhouette character.
+    ctx.fillStyle = blue ? '#e8edff' : '#fff0bd';
+    ctx.beginPath();
+    ctx.ellipse(0.27, 0.4, 0.53, 0.39, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-0.35, -0.78);
+    ctx.quadraticCurveTo(-0.55, -1.15, -0.17, -0.99);
+    ctx.quadraticCurveTo(-0.1, -1.23, 0.12, -0.87);
+    ctx.fill();
+    ctx.stroke();
+
+    // A quick downstroke and eased recovery, timed to the simulation so pauses
+    // freeze the pose and flaps between rendered frames are still visible.
+    const restAngle = 0.2 + tilt * 0.3;
+    const flapAge = bird.lastFlapStep >= 0 ? (world.step - bird.lastFlapStep) * world.dt : Infinity;
+    const phase = Math.max(0, Math.min(1, flapAge / 0.16));
+    const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
+    const wingAngle = phase < 0.35
+      ? 1.1 - 1.9 * ease(phase / 0.35)
+      : -0.8 + (restAngle + 0.8) * ease((phase - 0.35) / 0.65);
+    ctx.save();
+    ctx.translate(-0.39, 0.12);
+    ctx.rotate(wingAngle);
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.moveTo(0.33, -0.17);
+    ctx.bezierCurveTo(-0.03, -0.48, -0.55, -0.36, -0.53, -0.04);
+    ctx.bezierCurveTo(-0.46, 0.43, 0.11, 0.5, 0.33, -0.17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = light;
+    ctx.lineWidth = 0.065;
+    ctx.beginPath();
+    ctx.moveTo(-0.36, -0.06);
+    ctx.quadraticCurveTo(-0.17, 0.14, 0.07, 0.02);
+    ctx.stroke();
+    ctx.restore();
+
+    // Large forward-looking eye with a catchlight, readable at the default 24px size.
+    ctx.fillStyle = '#fffdf4';
+    ctx.beginPath();
+    ctx.ellipse(0.42, -0.3, 0.35, 0.4, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#252c40';
+    ctx.beginPath();
+    ctx.ellipse(0.54, -0.27, 0.145, 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0.57, -0.36, 0.065, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.beak;
+    ctx.beginPath();
+    ctx.moveTo(0.73, -0.02);
+    ctx.quadraticCurveTo(1.02, -0.08, 1.31, 0.16);
+    ctx.quadraticCurveTo(1.08, 0.48, 0.73, 0.32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0.82, 0.17);
+    ctx.lineTo(1.22, 0.17);
+    ctx.stroke();
     ctx.restore();
   }
 

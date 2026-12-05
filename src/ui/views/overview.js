@@ -16,7 +16,7 @@ const PHASES = [
   [4, 'Model compression and knowledge distillation', true],
   [5, 'Autonomous minimal-parameter discovery', true],
   [6, 'Dashboard, network inspector, model repository, benchmarking, history, settings', true],
-  [7, 'Testing, optimization, documentation', false],
+  [7, 'Testing, optimization, documentation', true],
 ];
 
 /** Smallest non-zero difference between consecutive performance.now() readings. */

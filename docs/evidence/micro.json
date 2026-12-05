@@ -1,0 +1,439 @@
+{
+  "format": "nano-ai-lab/model",
+  "version": 1,
+  "architecture": {
+    "inputSize": 5,
+    "layers": [
+      {
+        "size": 8,
+        "activation": "tanh",
+        "bias": true
+      },
+      {
+        "size": 1,
+        "activation": "sigmoid",
+        "bias": true
+      }
+    ]
+  },
+  "architectureString": "5-8-1",
+  "featureMask": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "params": [
+    -0.3537983000278473,
+    0.742456316947937,
+    -0.5187934041023254,
+    -0.6251634359359741,
+    0.7838892936706543,
+    -0.7460416555404663,
+    -0.3307207226753235,
+    -0.04526588320732117,
+    0.3420102000236511,
+    -1.1810619831085205,
+    0.37008216977119446,
+    -1.1155757904052734,
+    -0.049283966422080994,
+    0.5173991918563843,
+    -0.18124133348464966,
+    0.011643270030617714,
+    -1.4860575199127197,
+    0.19341571629047394,
+    0.5917246341705322,
+    -0.030137067660689354,
+    0.10262694209814072,
+    0.20411401987075806,
+    -0.5381847023963928,
+    -0.31789013743400574,
+    0.10074574500322342,
+    0.4990157186985016,
+    0.5324548482894897,
+    0.7261976003646851,
+    0.5464531183242798,
+    -0.534779965877533,
+    0.10988511890172958,
+    -0.3440093696117401,
+    0.013708025217056274,
+    -0.1750270128250122,
+    0.2895643711090088,
+    0.48524010181427,
+    0.20727398991584778,
+    -0.7795643210411072,
+    0.3037768006324768,
+    -0.07674983143806458,
+    -0.4021405875682831,
+    0.31461167335510254,
+    -0.3179374635219574,
+    0.25185051560401917,
+    -0.5770667195320129,
+    0.8264191150665283,
+    -0.2366178333759308,
+    0.46497783064842224,
+    -0.6982942223548889,
+    0.8035841584205627,
+    0.06340640783309937,
+    -0.8109675645828247,
+    0.3683130741119385,
+    0.128231480717659,
+    -0.25340813398361206,
+    0.662430465221405,
+    -0.7613985538482666
+  ],
+  "mask": null,
+  "shared": null,
+  "counts": {
+    "total": 57,
+    "trainable": 57,
+    "nonzero": 57,
+    "pruned": 0,
+    "sharedSlots": 0
+  },
+  "metadata": {
+    "source": "training",
+    "gameConfig": {
+      "world": {
+        "width": 400,
+        "height": 600,
+        "groundHeight": 60
+      },
+      "bird": {
+        "x": 100,
+        "radius": 12
+      },
+      "physics": {
+        "gravity": 1800,
+        "flapVelocity": -500,
+        "maxFallSpeed": 800,
+        "timestep": 0.016666666666666666
+      },
+      "collision": {
+        "pipes": true,
+        "ceilingKills": true
+      },
+      "difficulty": "normal",
+      "pipes": {
+        "speed": 160,
+        "gap": 150,
+        "spacing": 220,
+        "maxGapShift": 200,
+        "width": 64,
+        "margin": 60,
+        "firstPipeOffset": 300
+      },
+      "environment": {
+        "mode": "controlled",
+        "dynamic": {
+          "gravityScale": [
+            0.8,
+            1.2
+          ],
+          "speedScale": [
+            0.85,
+            1.2
+          ],
+          "gapScale": [
+            0.85,
+            1.15
+          ],
+          "spacingScale": [
+            0.9,
+            1.2
+          ]
+        }
+      },
+      "perception": {
+        "featureMask": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "limits": {
+        "maxSteps": 60000,
+        "maxScore": 1000
+      },
+      "seed": 1,
+      "gameSpeed": 1
+    },
+    "trainerConfig": {
+      "populationSize": 200,
+      "eliteCount": 10,
+      "tournamentSize": 3,
+      "crossoverRate": 0.7,
+      "crossoverType": "uniform",
+      "mutationRate": 0.1,
+      "mutationSigma": 0.4,
+      "adaptiveMutation": {
+        "enabled": true,
+        "patience": 5,
+        "increase": 1.3,
+        "decrease": 0.95,
+        "minSigma": 0.02,
+        "maxSigma": 2
+      },
+      "weightLimit": 10,
+      "episodesPerGeneration": 3,
+      "maxScorePerEpisode": 200,
+      "validationEpisodes": 5,
+      "maxGenerations": 60,
+      "targetValidationScore": null,
+      "seed": 1
+    },
+    "championGeneration": 11,
+    "championValidation": {
+      "mean": 200,
+      "median": 200,
+      "min": 200,
+      "max": 200,
+      "episodes": 5
+    },
+    "history": [
+      {
+        "generation": 0,
+        "trainingSeeds": [
+          0,
+          1,
+          2
+        ],
+        "bestFitness": 1559.6666666666667,
+        "meanFitness": 72.69999999999997,
+        "bestScore": 1.3333333333333333,
+        "meanScore": 0.025,
+        "medianScore": 0,
+        "maxScore": 1.3333333333333333,
+        "generationBestValidation": 1.8,
+        "championValidation": 1.8,
+        "championGeneration": 0,
+        "sigma": 0.38,
+        "birdSteps": 28620,
+        "elapsedMs": 9.876125000000684
+      },
+      {
+        "generation": 1,
+        "trainingSeeds": [
+          3,
+          4,
+          5
+        ],
+        "bestFitness": 2650,
+        "meanFitness": 142.0716666666666,
+        "bestScore": 2.3333333333333335,
+        "meanScore": 0.07833333333333334,
+        "medianScore": 0,
+        "maxScore": 2.3333333333333335,
+        "generationBestValidation": 1,
+        "championValidation": 1.8,
+        "championGeneration": 0,
+        "sigma": 0.38,
+        "birdSteps": 38243,
+        "elapsedMs": 13.177332999999635
+      },
+      {
+        "generation": 2,
+        "trainingSeeds": [
+          6,
+          7,
+          8
+        ],
+        "bestFitness": 8768.666666666666,
+        "meanFitness": 298.6683333333333,
+        "bestScore": 8,
+        "meanScore": 0.21666666666666665,
+        "medianScore": 0,
+        "maxScore": 8,
+        "generationBestValidation": 3.4,
+        "championValidation": 3.4,
+        "championGeneration": 2,
+        "sigma": 0.361,
+        "birdSteps": 49201,
+        "elapsedMs": 16.69566599999962
+      },
+      {
+        "generation": 3,
+        "trainingSeeds": [
+          9,
+          10,
+          11
+        ],
+        "bestFitness": 3366,
+        "meanFitness": 313.62166666666656,
+        "bestScore": 3,
+        "meanScore": 0.2216666666666667,
+        "medianScore": 0,
+        "maxScore": 3,
+        "generationBestValidation": 1,
+        "championValidation": 3.4,
+        "championGeneration": 2,
+        "sigma": 0.361,
+        "birdSteps": 55173,
+        "elapsedMs": 17.397666000000754
+      },
+      {
+        "generation": 4,
+        "trainingSeeds": [
+          12,
+          13,
+          14
+        ],
+        "bestFitness": 4441.666666666667,
+        "meanFitness": 227.69499999999988,
+        "bestScore": 4,
+        "meanScore": 0.14166666666666664,
+        "medianScore": 0,
+        "maxScore": 4,
+        "generationBestValidation": 3.4,
+        "championValidation": 3.4,
+        "championGeneration": 2,
+        "sigma": 0.361,
+        "birdSteps": 51617,
+        "elapsedMs": 16.951833999999508
+      },
+      {
+        "generation": 5,
+        "trainingSeeds": [
+          15,
+          16,
+          17
+        ],
+        "bestFitness": 6604,
+        "meanFitness": 504.6716666666668,
+        "bestScore": 6,
+        "meanScore": 0.39666666666666667,
+        "medianScore": 0,
+        "maxScore": 6,
+        "generationBestValidation": 2,
+        "championValidation": 3.4,
+        "championGeneration": 2,
+        "sigma": 0.361,
+        "birdSteps": 64803,
+        "elapsedMs": 20.5640829999993
+      },
+      {
+        "generation": 6,
+        "trainingSeeds": [
+          18,
+          19,
+          20
+        ],
+        "bestFitness": 57847,
+        "meanFitness": 634.7133333333333,
+        "bestScore": 53.333333333333336,
+        "meanScore": 0.5133333333333333,
+        "medianScore": 0,
+        "maxScore": 53.333333333333336,
+        "generationBestValidation": 28.8,
+        "championValidation": 28.8,
+        "championGeneration": 6,
+        "sigma": 0.34295,
+        "birdSteps": 72828,
+        "elapsedMs": 34.16020800000115
+      },
+      {
+        "generation": 7,
+        "trainingSeeds": [
+          21,
+          22,
+          23
+        ],
+        "bestFitness": 84911,
+        "meanFitness": 829.6400000000001,
+        "bestScore": 78.33333333333333,
+        "meanScore": 0.69,
+        "medianScore": 0,
+        "maxScore": 78.33333333333333,
+        "generationBestValidation": 28.8,
+        "championValidation": 28.8,
+        "championGeneration": 6,
+        "sigma": 0.34295,
+        "birdSteps": 83784,
+        "elapsedMs": 41.78016699999898
+      },
+      {
+        "generation": 8,
+        "trainingSeeds": [
+          24,
+          25,
+          26
+        ],
+        "bestFitness": 54241.666666666664,
+        "meanFitness": 797.3683333333327,
+        "bestScore": 50,
+        "meanScore": 0.663333333333333,
+        "medianScore": 0,
+        "maxScore": 50,
+        "generationBestValidation": 28.8,
+        "championValidation": 28.8,
+        "championGeneration": 6,
+        "sigma": 0.34295,
+        "birdSteps": 80421,
+        "elapsedMs": 35.73699999999917
+      },
+      {
+        "generation": 9,
+        "trainingSeeds": [
+          27,
+          28,
+          29
+        ],
+        "bestFitness": 52431.333333333336,
+        "meanFitness": 728.1983333333333,
+        "bestScore": 48.333333333333336,
+        "meanScore": 0.6033333333333338,
+        "medianScore": 0,
+        "maxScore": 48.333333333333336,
+        "generationBestValidation": 28.8,
+        "championValidation": 28.8,
+        "championGeneration": 6,
+        "sigma": 0.34295,
+        "birdSteps": 74919,
+        "elapsedMs": 34.85370800000055
+      },
+      {
+        "generation": 10,
+        "trainingSeeds": [
+          30,
+          31,
+          32
+        ],
+        "bestFitness": 47379,
+        "meanFitness": 813.8200000000003,
+        "bestScore": 43.666666666666664,
+        "meanScore": 0.6800000000000002,
+        "medianScore": 0,
+        "maxScore": 43.666666666666664,
+        "generationBestValidation": 28.8,
+        "championValidation": 28.8,
+        "championGeneration": 6,
+        "sigma": 0.34295,
+        "birdSteps": 80292,
+        "elapsedMs": 35.07524999999987
+      },
+      {
+        "generation": 11,
+        "trainingSeeds": [
+          33,
+          34,
+          35
+        ],
+        "bestFitness": 216555,
+        "meanFitness": 1862.496666666667,
+        "bestScore": 200,
+        "meanScore": 1.644999999999999,
+        "medianScore": 0,
+        "maxScore": 200,
+        "generationBestValidation": 200,
+        "championValidation": 200,
+        "championGeneration": 11,
+        "sigma": 0.32580249999999994,
+        "birdSteps": 130498,
+        "elapsedMs": 95.78183400000125
+      }
+    ]
+  }
+}

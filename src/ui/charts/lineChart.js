@@ -5,6 +5,8 @@
 // Colors: categorical slots 1-3, dark steps, validated against the panel surface #131b2b
 // (dataviz validator: all checks pass; worst adjacent CVD dE 12.8).
 
+import { observeWidth } from './resize.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 const el = (name, attrs = {}, parent = null) => {
   const node = document.createElementNS(SVG, name);
@@ -218,8 +220,7 @@ export function createLineChart(container, options) {
     e.preventDefault();
   });
 
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => render()) : null;
-  ro?.observe(container);
+  const stopObserving = observeWidth(container, render);
 
   return {
     /** @param {{ x: number, values: Record<string, number> }[]} next */
@@ -229,7 +230,7 @@ export function createLineChart(container, options) {
       render();
     },
     destroy() {
-      ro?.disconnect();
+      stopObserving();
       container.replaceChildren();
     },
   };

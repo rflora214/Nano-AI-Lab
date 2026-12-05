@@ -7,11 +7,14 @@ import { createWorld, step, END_REASONS } from '../../game/physics.js';
 import { FEATURES, computeFeatures } from '../../game/perception.js';
 import { Renderer } from '../../game/renderer.js';
 import { InputController } from '../../game/input.js';
+import { GameAudio } from '../../game/audio.js';
+import { GameMusic } from '../../game/music.js';
 import {
   loadGameConfig, saveGameConfig, loadUiPrefs, saveUiPrefs, loadHumanBest, saveHumanBest,
 } from '../store.js';
 import { randomAgent, ruleBasedAgent, neuralAgent } from '../../eval/agents.js';
-import { deserializeModel } from '../../nn/serialize.js';
+import { deserializeModel, modelFromJSON, modelToJSON, serializeModel } from '../../nn/serialize.js';
+import { architectureToString } from '../../nn/network.js';
 import * as db from '../../storage/db.js';
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
@@ -62,6 +65,12 @@ function template(config) {
         <div class="model-list" id="model-list" role="radiogroup" aria-label="Saved models"></div>
         <p class="note" id="player-loaded" role="status"></p>
         <p class="note" id="player-note"></p>
+        <div class="row" id="model-actions">
+          <button class="btn small" id="btn-upload-model">Upload model (.json)</button>
+          <input type="file" id="inp-upload-model" accept=".json,application/json" hidden>
+          <button class="btn small" id="btn-download-model" hidden>Download model (.json)</button>
+        </div>
+        <p class="error" id="upload-error" role="alert"></p>
         <div id="training-settings" hidden>
           <p class="note" id="settings-comparison"></p>
           <button class="btn small" id="btn-training-settings">Use training settings</button>
@@ -74,6 +83,8 @@ function template(config) {
         <button class="btn primary" id="btn-start">Start</button>
         <button class="btn" id="btn-pause">Pause</button>
         <button class="btn" id="btn-restart">Restart</button>
+        <button class="btn" id="btn-sound" aria-label="Sound effects" aria-pressed="true">Effects on</button>
+        <button class="btn" id="btn-music" aria-label="Background music" aria-pressed="true">Music on</button>
         <span class="spacer"></span>
         <label class="check" for="sel-speed">Speed
           <select id="sel-speed">${SPEEDS.map((s) => `<option value="${s}">${s}×</option>`).join('')}</select>
@@ -193,6 +204,8 @@ function modelRow(rec, checked) {
 export function render(root) {
   let config = loadGameConfig();
   const prefs = loadUiPrefs();
+  const audio = new GameAudio(prefs.soundEnabled);
+  const music = new GameMusic(prefs.musicEnabled);
   let best = loadHumanBest(config);
 
   root.innerHTML = template(config);
@@ -258,6 +271,8 @@ export function render(root) {
         label: `${rec.name} v${rec.version}`,
         agent: neuralAgent(net, { label: rec.name }),
         net,
+        metadata,
+        record: rec,
         trainingConfig: metadata.gameConfig ? cloneConfig(metadata.gameConfig) : null,
         source: 'learned network',
         note: `${net.counts().trainable} trainable parameters · ${trained}. ${modelScoreNote(metadata)}`,
@@ -271,12 +286,15 @@ export function render(root) {
       ? `${player.note ?? player.agent.description} Use the play button (or Space) to watch it play; your flaps are ignored.`
       : '';
     $('#player-loaded').textContent = player.net ? `Model loaded: ${player.label}` : `Selected: ${player.label}`;
+    $('#btn-download-model').hidden = !player.net;
     syncTrainingSettings();
     newWorld();
   }
 
   // ---------- game control ----------
   function newWorld() {
+    music.stop();
+    audio.silence();
     if (prefs.newSeedEachGame && state !== 'ready') {
       config.seed = randomSeed();
       saveGameConfig(config);
@@ -292,8 +310,10 @@ export function render(root) {
   }
 
   function flap() {
+    audio.unlock();
     if (state === 'ready') {
       state = 'playing';
+      music.start();
       if (player.agent) policy = player.agent.createPolicy(world.seed);
       else pendingFlap = true;
     } else if (state === 'playing') {
@@ -304,15 +324,22 @@ export function render(root) {
   }
 
   function togglePause() {
+    audio.unlock();
     if (state === 'playing') state = 'paused';
     else if (state === 'paused') {
       state = 'playing';
       lastTs = null;
     }
+    if (state === 'paused') {
+      audio.silence();
+      music.stop();
+    } else if (state === 'playing') music.start();
     updateStats(true);
   }
 
   function gameOver() {
+    music.stop();
+    audio.play(world.endReason === END_REASONS.allDead ? 'crash' : 'complete');
     state = 'over';
     overAt = performance.now();
     const score = world.birds[0].score;
@@ -335,6 +362,25 @@ export function render(root) {
   });
   $('#btn-pause').addEventListener('click', togglePause);
   $('#btn-restart').addEventListener('click', newWorld);
+  $('#btn-sound').textContent = prefs.soundEnabled ? 'Effects on' : 'Effects off';
+  $('#btn-sound').setAttribute('aria-pressed', String(prefs.soundEnabled));
+  $('#btn-sound').addEventListener('click', () => {
+    prefs.soundEnabled = !prefs.soundEnabled;
+    audio.setEnabled(prefs.soundEnabled);
+    saveUiPrefs(prefs);
+    $('#btn-sound').textContent = prefs.soundEnabled ? 'Effects on' : 'Effects off';
+    $('#btn-sound').setAttribute('aria-pressed', String(prefs.soundEnabled));
+  });
+  $('#btn-music').textContent = prefs.musicEnabled ? 'Music on' : 'Music off';
+  $('#btn-music').setAttribute('aria-pressed', String(prefs.musicEnabled));
+  $('#btn-music').addEventListener('click', () => {
+    prefs.musicEnabled = !prefs.musicEnabled;
+    music.setEnabled(prefs.musicEnabled);
+    if (state === 'playing') music.start();
+    saveUiPrefs(prefs);
+    $('#btn-music').textContent = prefs.musicEnabled ? 'Music on' : 'Music off';
+    $('#btn-music').setAttribute('aria-pressed', String(prefs.musicEnabled));
+  });
 
   // ---------- loop ----------
   let raf = 0;
@@ -362,7 +408,10 @@ export function render(root) {
           doFlap = pendingFlap;
           pendingFlap = false;
         }
+        const previousScore = world.birds[0].score;
         step(world, [doFlap ? 1 : 0]);
+        if (doFlap) audio.play('flap');
+        if (world.birds[0].score > previousScore) audio.play('score');
         if (doFlap) lastFlapStep = world.step;
         accumulator -= world.dt;
         n++;
@@ -511,6 +560,8 @@ export function render(root) {
     best = loadHumanBest(config);
     syncForm();
     if (restart) {
+      music.stop();
+      audio.silence();
       state = 'ready';
       world = createWorld(config);
       pendingFlap = false;
@@ -563,6 +614,62 @@ export function render(root) {
     if (e.target.name === 'player') choosePlayer(e.target.value);
   });
   $('#model-filter').addEventListener('input', renderModelList);
+
+  // Upload a model JSON (as exported by Training, Compression or the download button below).
+  // It is validated, saved to the model library and selected as the player.
+  $('#btn-upload-model').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    $('#inp-upload-model').click();
+  });
+  $('#inp-upload-model').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-uploading the same file
+    if (!file) return;
+    const errorEl = $('#upload-error');
+    errorEl.textContent = '';
+    let model;
+    try {
+      const { net, metadata } = modelFromJSON(await file.text());
+      model = serializeModel(net, metadata); // normalized: recomputed counts and architecture string
+    } catch (err) {
+      errorEl.textContent = `Could not load "${file.name}": ${err.message}`;
+      return;
+    }
+    const name = file.name.replace(/\.json$/i, '').replace(/^nano-model-/, '') || 'Uploaded model';
+    $('#model-filter').value = ''; // make sure the new model is visible in the list
+    let rec;
+    if (db.isStorageAvailable()) {
+      try {
+        rec = await db.saveModel({ name, model, source: 'upload' });
+      } catch (err) {
+        errorEl.textContent = `Saving "${file.name}" failed: ${err.message}`;
+        return;
+      }
+      await loadPlayers();
+    } else {
+      // No IndexedDB: keep it for this page visit only.
+      rec = { id: `upload-${Date.now()}`, name, version: 1, createdAt: Date.now(),
+        architecture: model.architectureString, counts: model.counts, source: 'upload (not saved)', model };
+      models.unshift(rec);
+      renderModelList();
+    }
+    choosePlayer(`model:${rec.id}`);
+    syncPlayerRadios();
+  });
+
+  // Same JSON format as the Training and Compression exports.
+  $('#btn-download-model').addEventListener('click', (e) => {
+    e.currentTarget.blur(); // keep Space flapping instead of re-clicking the button
+    if (!player.net || !player.record) return;
+    const { name, version } = player.record;
+    const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'model';
+    const blob = new Blob([modelToJSON(player.net, player.metadata, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `nano-model-${slug}-v${version}-${architectureToString(player.net.architecture)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
   loadPlayers();
 
   syncForm();
@@ -570,6 +677,8 @@ export function render(root) {
   raf = requestAnimationFrame(frame);
 
   return () => {
+    music.dispose();
+    audio.dispose();
     cancelAnimationFrame(raf);
     input.detach();
     document.removeEventListener('visibilitychange', onVisibility);

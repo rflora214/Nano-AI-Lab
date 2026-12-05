@@ -1,0 +1,159 @@
+{
+  "format": "nano-ai-lab/model",
+  "version": 1,
+  "architecture": {
+    "inputSize": 2,
+    "layers": [
+      {
+        "size": 1,
+        "activation": "sigmoid",
+        "bias": false
+      }
+    ]
+  },
+  "architectureString": "2-1",
+  "featureMask": [
+    false,
+    true,
+    false,
+    false,
+    true
+  ],
+  "params": [
+    0.097842738032341,
+    -0.9603490829467773
+  ],
+  "mask": null,
+  "shared": null,
+  "counts": {
+    "total": 2,
+    "trainable": 2,
+    "nonzero": 2,
+    "pruned": 0,
+    "sharedSlots": 0
+  },
+  "metadata": {
+    "source": "training",
+    "gameConfig": {
+      "world": {
+        "width": 400,
+        "height": 600,
+        "groundHeight": 60
+      },
+      "bird": {
+        "x": 100,
+        "radius": 12
+      },
+      "physics": {
+        "gravity": 1800,
+        "flapVelocity": -500,
+        "maxFallSpeed": 800,
+        "timestep": 0.016666666666666666
+      },
+      "collision": {
+        "pipes": true,
+        "ceilingKills": true
+      },
+      "difficulty": "normal",
+      "pipes": {
+        "speed": 160,
+        "gap": 150,
+        "spacing": 220,
+        "maxGapShift": 200,
+        "width": 64,
+        "margin": 60,
+        "firstPipeOffset": 300
+      },
+      "environment": {
+        "mode": "controlled",
+        "dynamic": {
+          "gravityScale": [
+            0.8,
+            1.2
+          ],
+          "speedScale": [
+            0.85,
+            1.2
+          ],
+          "gapScale": [
+            0.85,
+            1.15
+          ],
+          "spacingScale": [
+            0.9,
+            1.2
+          ]
+        }
+      },
+      "perception": {
+        "featureMask": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "limits": {
+        "maxSteps": 60000,
+        "maxScore": 1000
+      },
+      "seed": 1,
+      "gameSpeed": 1
+    },
+    "trainerConfig": {
+      "populationSize": 200,
+      "eliteCount": 10,
+      "tournamentSize": 3,
+      "crossoverRate": 0.7,
+      "crossoverType": "uniform",
+      "mutationRate": 0.1,
+      "mutationSigma": 0.4,
+      "adaptiveMutation": {
+        "enabled": true,
+        "patience": 5,
+        "increase": 1.3,
+        "decrease": 0.95,
+        "minSigma": 0.02,
+        "maxSigma": 2
+      },
+      "weightLimit": 10,
+      "episodesPerGeneration": 3,
+      "maxScorePerEpisode": 200,
+      "validationEpisodes": 5,
+      "maxGenerations": 60,
+      "targetValidationScore": null,
+      "seed": 1
+    },
+    "championGeneration": 0,
+    "championValidation": {
+      "mean": 200,
+      "median": 200,
+      "min": 200,
+      "max": 200,
+      "episodes": 5
+    },
+    "history": [
+      {
+        "generation": 0,
+        "trainingSeeds": [
+          0,
+          1,
+          2
+        ],
+        "bestFitness": 216555,
+        "meanFitness": 4458.368333333332,
+        "bestScore": 200,
+        "meanScore": 4.065,
+        "medianScore": 0,
+        "maxScore": 200,
+        "generationBestValidation": 200,
+        "championValidation": 200,
+        "championGeneration": 0,
+        "sigma": 0.38,
+        "birdSteps": 236021,
+        "elapsedMs": 61.90045800000007
+      }
+    ]
+  }
+}

@@ -5,6 +5,7 @@
 // verdict never depends on color. Hover or arrow keys show a tooltip per marker.
 // Colors reuse the lab's validated categorical slots (see lineChart.js).
 
+import { observeWidth } from './resize.js';
 import { SERIES_COLORS, niceTicks } from './lineChart.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -190,8 +191,7 @@ export function createParamsChart(container, { series, height = 260 }) {
     e.preventDefault();
   });
 
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => render()) : null;
-  ro?.observe(container);
+  const stopObserving = observeWidth(container, render);
 
   return {
     /**
@@ -205,7 +205,7 @@ export function createParamsChart(container, { series, height = 260 }) {
       render();
     },
     destroy() {
-      ro?.disconnect();
+      stopObserving();
       container.replaceChildren();
     },
   };

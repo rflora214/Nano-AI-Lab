@@ -42,7 +42,7 @@ export function saveGameConfig(config) {
 }
 
 export function loadUiPrefs() {
-  return { showSensors: true, newSeedEachGame: true, ...read(KEYS.uiPrefs, {}) };
+  return { showSensors: true, newSeedEachGame: true, soundEnabled: true, musicEnabled: true, ...read(KEYS.uiPrefs, {}) };
 }
 
 export function saveUiPrefs(prefs) {
