@@ -1,0 +1,3605 @@
+{
+  "capturedAt": "2026-12-05T05:09:26.341Z",
+  "runtime": "v24.14.1",
+  "protocol": {
+    "difficulty": "normal",
+    "episodes": 100,
+    "cap": 200,
+    "testSeeds": [
+      20000,
+      20099
+    ],
+    "trainingSeed": 1
+  },
+  "models": [
+    {
+      "id": "docs-baseline",
+      "name": "Baseline · 2,497 parameters",
+      "params": 2497,
+      "binaryBytes": 10009,
+      "jsonArtifactBytes": 77721,
+      "sha256": "9120d24e3f3b5228b958f581b44aef54f295648f7737462dffcf7ea8c7c090b9",
+      "controlled": {
+        "mean": 189.55,
+        "median": 200,
+        "std": 37.27982502018154,
+        "min": 9,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          181.89,
+          196.56
+        ]
+      },
+      "dynamic": {
+        "mean": 77.39,
+        "median": 47,
+        "std": 74.74534477582245,
+        "min": 0,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          62.65,
+          91.86
+        ]
+      }
+    },
+    {
+      "id": "docs-micro",
+      "name": "Micro · 57 parameters",
+      "params": 57,
+      "binaryBytes": 245,
+      "jsonArtifactBytes": 10472,
+      "sha256": "5a1a9ea0876a098dec9898041af064e8ce3ae4fd0015a6a1102ba7122977bf38",
+      "controlled": {
+        "mean": 198.39,
+        "median": 200,
+        "std": 16.10000000000001,
+        "min": 39,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          195.17,
+          200
+        ]
+      },
+      "dynamic": {
+        "mean": 55.8,
+        "median": 20,
+        "std": 65.49377331803646,
+        "min": 0,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          43.13,
+          68.8
+        ]
+      }
+    },
+    {
+      "id": "docs-tiny",
+      "name": "Tiny · 2 parameters",
+      "params": 2,
+      "binaryBytes": 21,
+      "jsonArtifactBytes": 3162,
+      "sha256": "e7585d8b4674e01ede798fd1faef977fb5f1537aad74faafdb42ced8f16bbbaf",
+      "controlled": {
+        "mean": 200,
+        "median": 200,
+        "std": 0,
+        "min": 200,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          200,
+          200
+        ]
+      },
+      "dynamic": {
+        "mean": 164.16,
+        "median": 200,
+        "std": 66.65086479392275,
+        "min": 1,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          150.52,
+          176.73
+        ]
+      }
+    },
+    {
+      "id": "docs-int8",
+      "name": "Baseline · INT8",
+      "params": 2497,
+      "binaryBytes": 2544,
+      "jsonArtifactBytes": 66246,
+      "sha256": "f72417d7bf22420be32adb8804f701dbb083b775968e7b8f46b5e031e8c6e4df",
+      "controlled": {
+        "mean": 200,
+        "median": 200,
+        "std": 0,
+        "min": 200,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          200,
+          200
+        ]
+      },
+      "dynamic": {
+        "mean": 56.19,
+        "median": 40.5,
+        "std": 51.83514953458441,
+        "min": 0,
+        "max": 200,
+        "n": 100,
+        "ci95": [
+          46.4,
+          66.2
+        ]
+      }
+    }
+  ],
+  "discovery": {
+    "baseline": {
+      "params": 2497,
+      "architecture": "5-64-32-1",
+      "test": {
+        "architecture": "5-64-32-1",
+        "featureMask": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "counts": {
+          "total": 2497,
+          "trainable": 2497,
+          "nonzero": 2497,
+          "pruned": 0,
+          "sharedSlots": 0
+        },
+        "ops": {
+          "multiplies": 2400,
+          "adds": 2497,
+          "activations": 97,
+          "total": 4994
+        },
+        "scheme": "float32",
+        "bytes": {
+          "json": 50405,
+          "binary": 10009,
+          "payload": 9988
+        },
+        "latencyUs": 4.2748978999999965,
+        "score": {
+          "mean": 189.55,
+          "median": 200,
+          "std": 37.27982502018154,
+          "min": 9,
+          "max": 200,
+          "n": 100,
+          "ci95": [
+            181.89,
+            196.56
+          ]
+        },
+        "successRate": 0.92,
+        "scoreTarget": 200,
+        "survivalSteps": 15698.54,
+        "episodeCap": 200,
+        "seeds": {
+          "first": 20000,
+          "count": 100
+        },
+        "scores": [
+          200,
+          200,
+          200,
+          121,
+          200,
+          200,
+          126,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          32,
+          200,
+          200,
+          200,
+          200,
+          200,
+          9,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          45,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          58,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          87,
+          200,
+          200,
+          200,
+          200,
+          77,
+          200,
+          200
+        ]
+      }
+    },
+    "references": {
+      "rule": {
+        "label": "Rule-based agent",
+        "hardcoded": true,
+        "learned": false,
+        "description": "Hand-written: flap iff (gapBottom − y) < radius + 12px. Uses feature 5 only.",
+        "score": {
+          "mean": 200,
+          "median": 200,
+          "std": 0,
+          "min": 200,
+          "max": 200,
+          "n": 100,
+          "ci95": [
+            200,
+            200
+          ]
+        },
+        "successRate": 1
+      },
+      "random": {
+        "label": "Random agent",
+        "hardcoded": false,
+        "learned": false,
+        "description": "Flaps with probability 0.0303 per step, independent of the state.",
+        "score": {
+          "mean": 0.01,
+          "median": 0,
+          "std": 0.09999999999999999,
+          "min": 0,
+          "max": 1,
+          "n": 100,
+          "ci95": [
+            0,
+            0.03
+          ]
+        },
+        "successRate": 0
+      }
+    },
+    "threshold": 180.0725,
+    "tolerance": 0.05,
+    "levels": [
+      {
+        "params": 57,
+        "candidateCount": 1,
+        "taskCount": 1,
+        "done": 1,
+        "status": "done",
+        "viable": true,
+        "reps": {
+          "independent": {
+            "key": "train:5-8-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-8-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-8-1@11111",
+              "params": 57,
+              "label": "5-8-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            },
+            "training": {
+              "method": "neuroevolution",
+              "seed": 1,
+              "generations": 14,
+              "stopReason": "target-reached",
+              "championGeneration": 13,
+              "championValidation": {
+                "mean": 200,
+                "median": 200,
+                "min": 200,
+                "max": 200,
+                "episodes": 5
+              },
+              "birdSteps": 1013490,
+              "history": [
+                {
+                  "g": 0,
+                  "best": 1.3333333333333333,
+                  "mean": 0.030000000000000006,
+                  "champ": 1.8
+                },
+                {
+                  "g": 1,
+                  "best": 2.3333333333333335,
+                  "mean": 0.09333333333333332,
+                  "champ": 1.8
+                },
+                {
+                  "g": 2,
+                  "best": 3,
+                  "mean": 0.13,
+                  "champ": 1.8
+                },
+                {
+                  "g": 3,
+                  "best": 2.3333333333333335,
+                  "mean": 0.24999999999999997,
+                  "champ": 2
+                },
+                {
+                  "g": 4,
+                  "best": 4.333333333333333,
+                  "mean": 0.21666666666666676,
+                  "champ": 10.6
+                },
+                {
+                  "g": 5,
+                  "best": 6.666666666666667,
+                  "mean": 0.57,
+                  "champ": 10.6
+                },
+                {
+                  "g": 6,
+                  "best": 5.333333333333333,
+                  "mean": 0.42666666666666664,
+                  "champ": 10.6
+                },
+                {
+                  "g": 7,
+                  "best": 37.333333333333336,
+                  "mean": 0.8799999999999997,
+                  "champ": 30.2
+                },
+                {
+                  "g": 8,
+                  "best": 62.666666666666664,
+                  "mean": 1.5633333333333337,
+                  "champ": 30.2
+                },
+                {
+                  "g": 9,
+                  "best": 42.666666666666664,
+                  "mean": 1.4933333333333336,
+                  "champ": 30.2
+                },
+                {
+                  "g": 10,
+                  "best": 53.666666666666664,
+                  "mean": 2.2600000000000007,
+                  "champ": 46
+                },
+                {
+                  "g": 11,
+                  "best": 55.666666666666664,
+                  "mean": 3.3599999999999994,
+                  "champ": 46
+                },
+                {
+                  "g": 12,
+                  "best": 89,
+                  "mean": 5.073333333333334,
+                  "champ": 105
+                },
+                {
+                  "g": 13,
+                  "best": 200,
+                  "mean": 10.493333333333332,
+                  "champ": 200
+                }
+              ]
+            },
+            "test": {
+              "architecture": "5-8-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "counts": {
+                "total": 57,
+                "trainable": 57,
+                "nonzero": 57,
+                "pruned": 0,
+                "sharedSlots": 0
+              },
+              "ops": {
+                "multiplies": 48,
+                "adds": 57,
+                "activations": 9,
+                "total": 114
+              },
+              "scheme": "float32",
+              "bytes": {
+                "json": 1502,
+                "binary": 245,
+                "payload": 228
+              },
+              "latencyUs": 0.2705707999997685,
+              "score": {
+                "mean": 200,
+                "median": 200,
+                "std": 0,
+                "min": 200,
+                "max": 200,
+                "n": 100,
+                "ci95": [
+                  200,
+                  200
+                ]
+              },
+              "successRate": 1,
+              "scoreTarget": 200,
+              "survivalSteps": 16555,
+              "episodeCap": 200,
+              "seeds": {
+                "first": 20000,
+                "count": 100
+              },
+              "scores": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            },
+            "verdict": {
+              "pass": true,
+              "threshold": 180.0725,
+              "retention": 1.0551305724083355,
+              "retentionCI": [
+                1.0192640913260627,
+                1.1032656663724625
+              ],
+              "clarity": "clear pass"
+            }
+          }
+        },
+        "entries": [
+          {
+            "key": "train:5-8-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-8-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-8-1@11111",
+              "params": 57,
+              "label": "5-8-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            }
+          }
+        ]
+      },
+      {
+        "params": 29,
+        "candidateCount": 1,
+        "taskCount": 1,
+        "done": 1,
+        "status": "done",
+        "viable": true,
+        "reps": {
+          "independent": {
+            "key": "train:5-4-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-4-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-4-1@11111",
+              "params": 29,
+              "label": "5-4-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "run": 0,
+            "screening": {
+              "mean": 188.24,
+              "median": 200,
+              "std": 37.15681211929633,
+              "min": 5,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                180.41,
+                195.13
+              ],
+              "firstSeed": 15000
+            },
+            "training": {
+              "method": "neuroevolution",
+              "seed": 1,
+              "generations": 17,
+              "stopReason": "target-reached",
+              "championGeneration": 16,
+              "championValidation": {
+                "mean": 200,
+                "median": 200,
+                "min": 200,
+                "max": 200,
+                "episodes": 5
+              },
+              "birdSteps": 1863593,
+              "history": [
+                {
+                  "g": 0,
+                  "best": 0.3333333333333333,
+                  "mean": 0.006666666666666666,
+                  "champ": 0.2
+                },
+                {
+                  "g": 1,
+                  "best": 0.6666666666666666,
+                  "mean": 0.02,
+                  "champ": 0.6
+                },
+                {
+                  "g": 2,
+                  "best": 1.6666666666666667,
+                  "mean": 0.06666666666666668,
+                  "champ": 0.6
+                },
+                {
+                  "g": 3,
+                  "best": 2,
+                  "mean": 0.21000000000000005,
+                  "champ": 0.6
+                },
+                {
+                  "g": 4,
+                  "best": 1.3333333333333333,
+                  "mean": 0.15,
+                  "champ": 0.6
+                },
+                {
+                  "g": 5,
+                  "best": 2.6666666666666665,
+                  "mean": 0.46666666666666656,
+                  "champ": 0.6
+                },
+                {
+                  "g": 6,
+                  "best": 2,
+                  "mean": 0.32666666666666655,
+                  "champ": 1.4
+                },
+                {
+                  "g": 7,
+                  "best": 1.3333333333333333,
+                  "mean": 0.25666666666666665,
+                  "champ": 1.4
+                },
+                {
+                  "g": 8,
+                  "best": 2.3333333333333335,
+                  "mean": 0.3833333333333333,
+                  "champ": 1.4
+                },
+                {
+                  "g": 9,
+                  "best": 5.666666666666667,
+                  "mean": 0.5166666666666665,
+                  "champ": 4.8
+                },
+                {
+                  "g": 10,
+                  "best": 5.333333333333333,
+                  "mean": 0.8466666666666669,
+                  "champ": 7.2
+                },
+                {
+                  "g": 11,
+                  "best": 45,
+                  "mean": 1.4266666666666667,
+                  "champ": 73.8
+                },
+                {
+                  "g": 12,
+                  "best": 119,
+                  "mean": 4.709999999999999,
+                  "champ": 83
+                },
+                {
+                  "g": 13,
+                  "best": 108,
+                  "mean": 7.679999999999999,
+                  "champ": 138.6
+                },
+                {
+                  "g": 14,
+                  "best": 158.33333333333334,
+                  "mean": 12.043333333333333,
+                  "champ": 138.6
+                },
+                {
+                  "g": 15,
+                  "best": 134,
+                  "mean": 9.113333333333339,
+                  "champ": 138.6
+                },
+                {
+                  "g": 16,
+                  "best": 200,
+                  "mean": 18.046666666666667,
+                  "champ": 200
+                }
+              ]
+            },
+            "test": {
+              "architecture": "5-4-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "counts": {
+                "total": 29,
+                "trainable": 29,
+                "nonzero": 29,
+                "pruned": 0,
+                "sharedSlots": 0
+              },
+              "ops": {
+                "multiplies": 24,
+                "adds": 29,
+                "activations": 5,
+                "total": 58
+              },
+              "scheme": "float32",
+              "bytes": {
+                "json": 942,
+                "binary": 133,
+                "payload": 116
+              },
+              "latencyUs": 0.18495624999995924,
+              "score": {
+                "mean": 191.16,
+                "median": 200,
+                "std": 33.249810510586364,
+                "min": 25,
+                "max": 200,
+                "n": 100,
+                "ci95": [
+                  184.24,
+                  197.11
+                ]
+              },
+              "successRate": 0.93,
+              "scoreTarget": 200,
+              "survivalSteps": 15830.09,
+              "episodeCap": 200,
+              "seeds": {
+                "first": 20000,
+                "count": 100
+              },
+              "scores": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                71,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                126,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                59,
+                200,
+                200,
+                25,
+                66,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                86,
+                200,
+                83,
+                200,
+                200,
+                200
+              ]
+            },
+            "verdict": {
+              "pass": true,
+              "threshold": 180.0725,
+              "retention": 1.008493801107887,
+              "retentionCI": [
+                0.9604838296345651,
+                1.0614272310833932
+              ],
+              "clarity": "clear pass"
+            }
+          }
+        },
+        "entries": [
+          {
+            "key": "train:5-4-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-4-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-4-1@11111",
+              "params": 29,
+              "label": "5-4-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 188.24,
+              "median": 200,
+              "std": 37.15681211929633,
+              "min": 5,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                180.41,
+                195.13
+              ],
+              "firstSeed": 15000
+            }
+          }
+        ]
+      },
+      {
+        "params": 15,
+        "candidateCount": 1,
+        "taskCount": 1,
+        "done": 1,
+        "status": "done",
+        "viable": true,
+        "reps": {
+          "independent": {
+            "key": "train:5-2-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-2-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-2-1@11111",
+              "params": 15,
+              "label": "5-2-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            },
+            "training": {
+              "method": "neuroevolution",
+              "seed": 1,
+              "generations": 7,
+              "stopReason": "target-reached",
+              "championGeneration": 6,
+              "championValidation": {
+                "mean": 200,
+                "median": 200,
+                "min": 200,
+                "max": 200,
+                "episodes": 5
+              },
+              "birdSteps": 254291,
+              "history": [
+                {
+                  "g": 0,
+                  "best": 0.6666666666666666,
+                  "mean": 0.01,
+                  "champ": 0
+                },
+                {
+                  "g": 1,
+                  "best": 0.6666666666666666,
+                  "mean": 0.013333333333333332,
+                  "champ": 0.6
+                },
+                {
+                  "g": 2,
+                  "best": 9.333333333333334,
+                  "mean": 0.11666666666666668,
+                  "champ": 15.8
+                },
+                {
+                  "g": 3,
+                  "best": 28,
+                  "mean": 0.31999999999999995,
+                  "champ": 15.8
+                },
+                {
+                  "g": 4,
+                  "best": 9.666666666666666,
+                  "mean": 0.3433333333333334,
+                  "champ": 15.8
+                },
+                {
+                  "g": 5,
+                  "best": 26.333333333333332,
+                  "mean": 0.6599999999999998,
+                  "champ": 25
+                },
+                {
+                  "g": 6,
+                  "best": 200,
+                  "mean": 2.8766666666666665,
+                  "champ": 200
+                }
+              ]
+            },
+            "test": {
+              "architecture": "5-2-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "counts": {
+                "total": 15,
+                "trainable": 15,
+                "nonzero": 15,
+                "pruned": 0,
+                "sharedSlots": 0
+              },
+              "ops": {
+                "multiplies": 12,
+                "adds": 15,
+                "activations": 3,
+                "total": 30
+              },
+              "scheme": "float32",
+              "bytes": {
+                "json": 667,
+                "binary": 77,
+                "payload": 60
+              },
+              "latencyUs": 0.11968749999978172,
+              "score": {
+                "mean": 200,
+                "median": 200,
+                "std": 0,
+                "min": 200,
+                "max": 200,
+                "n": 100,
+                "ci95": [
+                  200,
+                  200
+                ]
+              },
+              "successRate": 1,
+              "scoreTarget": 200,
+              "survivalSteps": 16555,
+              "episodeCap": 200,
+              "seeds": {
+                "first": 20000,
+                "count": 100
+              },
+              "scores": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            },
+            "verdict": {
+              "pass": true,
+              "threshold": 180.0725,
+              "retention": 1.0551305724083355,
+              "retentionCI": [
+                1.0192640913260627,
+                1.1032656663724625
+              ],
+              "clarity": "clear pass"
+            }
+          }
+        },
+        "entries": [
+          {
+            "key": "train:5-2-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-2-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-2-1@11111",
+              "params": 15,
+              "label": "5-2-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            }
+          }
+        ]
+      },
+      {
+        "params": 6,
+        "candidateCount": 1,
+        "taskCount": 1,
+        "done": 1,
+        "status": "done",
+        "viable": true,
+        "reps": {
+          "independent": {
+            "key": "train:5-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-1@11111",
+              "params": 6,
+              "label": "5-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "run": 0,
+            "screening": {
+              "mean": 175.82,
+              "median": 200,
+              "std": 51.54470061622401,
+              "min": 5,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                165.16,
+                185.46
+              ],
+              "firstSeed": 15000
+            },
+            "training": {
+              "method": "neuroevolution",
+              "seed": 1,
+              "generations": 16,
+              "stopReason": "target-reached",
+              "championGeneration": 15,
+              "championValidation": {
+                "mean": 200,
+                "median": 200,
+                "min": 200,
+                "max": 200,
+                "episodes": 5
+              },
+              "birdSteps": 2749540,
+              "history": [
+                {
+                  "g": 0,
+                  "best": 0.6666666666666666,
+                  "mean": 0.019999999999999997,
+                  "champ": 0
+                },
+                {
+                  "g": 1,
+                  "best": 1.3333333333333333,
+                  "mean": 0.08,
+                  "champ": 0.6
+                },
+                {
+                  "g": 2,
+                  "best": 3,
+                  "mean": 0.39,
+                  "champ": 0.6
+                },
+                {
+                  "g": 3,
+                  "best": 2,
+                  "mean": 0.42333333333333334,
+                  "champ": 0.6
+                },
+                {
+                  "g": 4,
+                  "best": 1.6666666666666667,
+                  "mean": 0.33666666666666656,
+                  "champ": 1
+                },
+                {
+                  "g": 5,
+                  "best": 4.666666666666667,
+                  "mean": 1.276666666666667,
+                  "champ": 1.4
+                },
+                {
+                  "g": 6,
+                  "best": 2.3333333333333335,
+                  "mean": 0.76,
+                  "champ": 1.4
+                },
+                {
+                  "g": 7,
+                  "best": 2,
+                  "mean": 0.6600000000000003,
+                  "champ": 3
+                },
+                {
+                  "g": 8,
+                  "best": 3.6666666666666665,
+                  "mean": 0.8333333333333333,
+                  "champ": 6
+                },
+                {
+                  "g": 9,
+                  "best": 6,
+                  "mean": 0.9666666666666669,
+                  "champ": 6
+                },
+                {
+                  "g": 10,
+                  "best": 30.666666666666668,
+                  "mean": 1.686666666666668,
+                  "champ": 23.8
+                },
+                {
+                  "g": 11,
+                  "best": 25.333333333333332,
+                  "mean": 2.0566666666666666,
+                  "champ": 23.8
+                },
+                {
+                  "g": 12,
+                  "best": 92.33333333333333,
+                  "mean": 5.176666666666668,
+                  "champ": 84.6
+                },
+                {
+                  "g": 13,
+                  "best": 200,
+                  "mean": 16.12,
+                  "champ": 109.6
+                },
+                {
+                  "g": 14,
+                  "best": 179.66666666666666,
+                  "mean": 27.65999999999999,
+                  "champ": 109.6
+                },
+                {
+                  "g": 15,
+                  "best": 200,
+                  "mean": 32.49333333333332,
+                  "champ": 200
+                }
+              ]
+            },
+            "test": {
+              "architecture": "5-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "counts": {
+                "total": 6,
+                "trainable": 6,
+                "nonzero": 6,
+                "pruned": 0,
+                "sharedSlots": 0
+              },
+              "ops": {
+                "multiplies": 5,
+                "adds": 6,
+                "activations": 1,
+                "total": 12
+              },
+              "scheme": "float32",
+              "bytes": {
+                "json": 441,
+                "binary": 37,
+                "payload": 24
+              },
+              "latencyUs": 0.04367084999976214,
+              "score": {
+                "mean": 181.27,
+                "median": 200,
+                "std": 45.42122829468594,
+                "min": 2,
+                "max": 200,
+                "n": 100,
+                "ci95": [
+                  171.56,
+                  189.45
+                ]
+              },
+              "successRate": 0.81,
+              "scoreTarget": 200,
+              "survivalSteps": 15021.35,
+              "episodeCap": 200,
+              "seeds": {
+                "first": 20000,
+                "count": 100
+              },
+              "scores": [
+                200,
+                131,
+                176,
+                200,
+                200,
+                200,
+                200,
+                2,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                49,
+                200,
+                200,
+                137,
+                200,
+                200,
+                96,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                22,
+                200,
+                149,
+                200,
+                69,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                139,
+                87,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                106,
+                200,
+                76,
+                200,
+                200,
+                26,
+                200,
+                200,
+                183,
+                200,
+                71,
+                126,
+                200,
+                200,
+                89,
+                200,
+                200,
+                193,
+                200,
+                200,
+                200,
+                200
+              ]
+            },
+            "verdict": {
+              "pass": true,
+              "threshold": 180.0725,
+              "retention": 0.9563175943022949,
+              "retentionCI": [
+                0.9001433838590741,
+                1.0152886961236107
+              ],
+              "clarity": "uncertain"
+            }
+          }
+        },
+        "entries": [
+          {
+            "key": "train:5-1@11111:independent:0",
+            "candidate": {
+              "family": "preset",
+              "spec": "5-1",
+              "featureMask": [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "5-1@11111",
+              "params": 6,
+              "label": "5-1",
+              "features": [
+                "birdY",
+                "birdVy",
+                "pipeDx",
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 175.82,
+              "median": 200,
+              "std": 51.54470061622401,
+              "min": 5,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                165.16,
+                185.46
+              ],
+              "firstSeed": 15000
+            }
+          }
+        ]
+      },
+      {
+        "params": 2,
+        "candidateCount": 15,
+        "taskCount": 15,
+        "done": 15,
+        "status": "done",
+        "viable": true,
+        "reps": {
+          "independent": {
+            "key": "train:2-1-nobias@01001:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                false,
+                true,
+                false,
+                false,
+                true
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@01001",
+              "params": 2,
+              "label": "2-1, no bias · birdVy, gapBottomDy",
+              "features": [
+                "birdVy",
+                "gapBottomDy"
+              ]
+            },
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            },
+            "training": {
+              "method": "neuroevolution",
+              "seed": 1,
+              "generations": 1,
+              "stopReason": "target-reached",
+              "championGeneration": 0,
+              "championValidation": {
+                "mean": 200,
+                "median": 200,
+                "min": 200,
+                "max": 200,
+                "episodes": 5
+              },
+              "birdSteps": 117547,
+              "history": [
+                {
+                  "g": 0,
+                  "best": 200,
+                  "mean": 4.053333333333334,
+                  "champ": 200
+                }
+              ]
+            },
+            "test": {
+              "architecture": "2-1",
+              "featureMask": [
+                false,
+                true,
+                false,
+                false,
+                true
+              ],
+              "counts": {
+                "total": 2,
+                "trainable": 2,
+                "nonzero": 2,
+                "pruned": 0,
+                "sharedSlots": 0
+              },
+              "ops": {
+                "multiplies": 2,
+                "adds": 2,
+                "activations": 1,
+                "total": 5
+              },
+              "scheme": "float32",
+              "bytes": {
+                "json": 365,
+                "binary": 21,
+                "payload": 8
+              },
+              "latencyUs": 0.03607295000001613,
+              "score": {
+                "mean": 200,
+                "median": 200,
+                "std": 0,
+                "min": 200,
+                "max": 200,
+                "n": 100,
+                "ci95": [
+                  200,
+                  200
+                ]
+              },
+              "successRate": 1,
+              "scoreTarget": 200,
+              "survivalSteps": 16555,
+              "episodeCap": 200,
+              "seeds": {
+                "first": 20000,
+                "count": 100
+              },
+              "scores": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            },
+            "verdict": {
+              "pass": true,
+              "threshold": 180.0725,
+              "retention": 1.0551305724083355,
+              "retentionCI": [
+                1.0192640913260627,
+                1.1032656663724625
+              ],
+              "clarity": "clear pass"
+            }
+          }
+        },
+        "entries": [
+          {
+            "key": "train:2-1-nobias@11000:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                true,
+                true,
+                false,
+                false,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@11000",
+              "params": 2,
+              "label": "2-1, no bias · birdY, birdVy",
+              "features": [
+                "birdY",
+                "birdVy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.25,
+              "median": 0,
+              "std": 0.5573204290227127,
+              "min": 0,
+              "max": 3,
+              "n": 100,
+              "ci95": [
+                0.15,
+                0.37
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@10100:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                true,
+                false,
+                true,
+                false,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@10100",
+              "params": 2,
+              "label": "2-1, no bias · birdY, pipeDx",
+              "features": [
+                "birdY",
+                "pipeDx"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.39,
+              "median": 0,
+              "std": 0.8396127053287693,
+              "min": 0,
+              "max": 6,
+              "n": 100,
+              "ci95": [
+                0.24,
+                0.56
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@10010:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                true,
+                false,
+                false,
+                true,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@10010",
+              "params": 2,
+              "label": "2-1, no bias · birdY, gapTopDy",
+              "features": [
+                "birdY",
+                "gapTopDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.25,
+              "median": 0,
+              "std": 0.519809599951771,
+              "min": 0,
+              "max": 3,
+              "n": 100,
+              "ci95": [
+                0.16,
+                0.36
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@10001:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                true,
+                false,
+                false,
+                false,
+                true
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@10001",
+              "params": 2,
+              "label": "2-1, no bias · birdY, gapBottomDy",
+              "features": [
+                "birdY",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 1.75,
+              "median": 1,
+              "std": 2.0615528128088303,
+              "min": 0,
+              "max": 10,
+              "n": 100,
+              "ci95": [
+                1.37,
+                2.2
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@01100:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                false,
+                true,
+                true,
+                false,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@01100",
+              "params": 2,
+              "label": "2-1, no bias · birdVy, pipeDx",
+              "features": [
+                "birdVy",
+                "pipeDx"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.02,
+              "median": 0,
+              "std": 0.14070529413628954,
+              "min": 0,
+              "max": 1,
+              "n": 100,
+              "ci95": [
+                0,
+                0.05
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@01010:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                false,
+                true,
+                false,
+                true,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@01010",
+              "params": 2,
+              "label": "2-1, no bias · birdVy, gapTopDy",
+              "features": [
+                "birdVy",
+                "gapTopDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.02,
+              "median": 0,
+              "std": 0.14070529413628954,
+              "min": 0,
+              "max": 1,
+              "n": 100,
+              "ci95": [
+                0,
+                0.05
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@01001:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                false,
+                true,
+                false,
+                false,
+                true
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@01001",
+              "params": 2,
+              "label": "2-1, no bias · birdVy, gapBottomDy",
+              "features": [
+                "birdVy",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@00110:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                false,
+                false,
+                true,
+                true,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@00110",
+              "params": 2,
+              "label": "2-1, no bias · pipeDx, gapTopDy",
+              "features": [
+                "pipeDx",
+                "gapTopDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0,
+              "median": 0,
+              "std": 0,
+              "min": 0,
+              "max": 0,
+              "n": 100,
+              "ci95": [
+                0,
+                0
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@00101:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                false,
+                false,
+                true,
+                false,
+                true
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@00101",
+              "params": 2,
+              "label": "2-1, no bias · pipeDx, gapBottomDy",
+              "features": [
+                "pipeDx",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.69,
+              "median": 0,
+              "std": 0.9177816909936878,
+              "min": 0,
+              "max": 5,
+              "n": 100,
+              "ci95": [
+                0.51,
+                0.87
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:2-1-nobias@00011:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "2-1",
+              "featureMask": [
+                false,
+                false,
+                false,
+                true,
+                true
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "2-1-nobias@00011",
+              "params": 2,
+              "label": "2-1, no bias · gapTopDy, gapBottomDy",
+              "features": [
+                "gapTopDy",
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1@10000:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "1-1@10000",
+              "params": 2,
+              "label": "1-1 + bias · birdY",
+              "features": [
+                "birdY"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.28,
+              "median": 0,
+              "std": 0.5699548094792115,
+              "min": 0,
+              "max": 2,
+              "n": 100,
+              "ci95": [
+                0.18,
+                0.4
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1@01000:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                true,
+                false,
+                false,
+                false
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "1-1@01000",
+              "params": 2,
+              "label": "1-1 + bias · birdVy",
+              "features": [
+                "birdVy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.4,
+              "median": 0,
+              "std": 0.7913675671030653,
+              "min": 0,
+              "max": 4,
+              "n": 100,
+              "ci95": [
+                0.25,
+                0.56
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1@00100:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                false,
+                true,
+                false,
+                false
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "1-1@00100",
+              "params": 2,
+              "label": "1-1 + bias · pipeDx",
+              "features": [
+                "pipeDx"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0,
+              "median": 0,
+              "std": 0,
+              "min": 0,
+              "max": 0,
+              "n": 100,
+              "ci95": [
+                0,
+                0
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1@00010:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                false,
+                false,
+                true,
+                false
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "1-1@00010",
+              "params": 2,
+              "label": "1-1 + bias · gapTopDy",
+              "features": [
+                "gapTopDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1@00001:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                false,
+                false,
+                false,
+                true
+              ],
+              "bias": true,
+              "hiddenActivation": "tanh",
+              "id": "1-1@00001",
+              "params": 2,
+              "label": "1-1 + bias · gapBottomDy",
+              "features": [
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ],
+              "firstSeed": 15000
+            }
+          }
+        ]
+      },
+      {
+        "params": 1,
+        "candidateCount": 5,
+        "taskCount": 5,
+        "done": 5,
+        "status": "done",
+        "viable": false,
+        "reps": {
+          "independent": {
+            "key": "train:1-1-nobias@10000:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "1-1-nobias@10000",
+              "params": 1,
+              "label": "1-1, no bias · birdY",
+              "features": [
+                "birdY"
+              ]
+            },
+            "run": 0,
+            "screening": {
+              "mean": 0.26,
+              "median": 0,
+              "std": 0.5617433182117565,
+              "min": 0,
+              "max": 3,
+              "n": 100,
+              "ci95": [
+                0.16,
+                0.38
+              ],
+              "firstSeed": 15000
+            },
+            "training": {
+              "method": "neuroevolution",
+              "seed": 1,
+              "generations": 30,
+              "stopReason": "max-generations",
+              "championGeneration": 0,
+              "championValidation": {
+                "mean": 0.6,
+                "median": 0,
+                "min": 0,
+                "max": 2,
+                "episodes": 5
+              },
+              "birdSteps": 1168346,
+              "history": [
+                {
+                  "g": 0,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 1,
+                  "best": 0.6666666666666666,
+                  "mean": 0.5999999999999992,
+                  "champ": 0.6
+                },
+                {
+                  "g": 2,
+                  "best": 1,
+                  "mean": 0.93,
+                  "champ": 0.6
+                },
+                {
+                  "g": 3,
+                  "best": 1,
+                  "mean": 0.93,
+                  "champ": 0.6
+                },
+                {
+                  "g": 4,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 5,
+                  "best": 1,
+                  "mean": 0.94,
+                  "champ": 0.6
+                },
+                {
+                  "g": 6,
+                  "best": 0.3333333333333333,
+                  "mean": 0.3133333333333329,
+                  "champ": 0.6
+                },
+                {
+                  "g": 7,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 8,
+                  "best": 1,
+                  "mean": 0.94,
+                  "champ": 0.6
+                },
+                {
+                  "g": 9,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 10,
+                  "best": 0.3333333333333333,
+                  "mean": 0.30999999999999955,
+                  "champ": 0.6
+                },
+                {
+                  "g": 11,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 12,
+                  "best": 0.3333333333333333,
+                  "mean": 0.28666666666666635,
+                  "champ": 0.6
+                },
+                {
+                  "g": 13,
+                  "best": 0.3333333333333333,
+                  "mean": 0.30999999999999955,
+                  "champ": 0.6
+                },
+                {
+                  "g": 14,
+                  "best": 0.6666666666666666,
+                  "mean": 0.5799999999999993,
+                  "champ": 0.6
+                },
+                {
+                  "g": 15,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 16,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 17,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 18,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 19,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 20,
+                  "best": 0.3333333333333333,
+                  "mean": 0.2966666666666663,
+                  "champ": 0.6
+                },
+                {
+                  "g": 21,
+                  "best": 0.6666666666666666,
+                  "mean": 0.6066666666666659,
+                  "champ": 0.6
+                },
+                {
+                  "g": 22,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 23,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 24,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 25,
+                  "best": 0.6666666666666666,
+                  "mean": 0.5799999999999993,
+                  "champ": 0.6
+                },
+                {
+                  "g": 26,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                },
+                {
+                  "g": 27,
+                  "best": 0.6666666666666666,
+                  "mean": 0.6199999999999991,
+                  "champ": 0.6
+                },
+                {
+                  "g": 28,
+                  "best": 0.3333333333333333,
+                  "mean": 0.2999999999999996,
+                  "champ": 0.6
+                },
+                {
+                  "g": 29,
+                  "best": 0,
+                  "mean": 0,
+                  "champ": 0.6
+                }
+              ]
+            },
+            "test": {
+              "architecture": "1-1",
+              "featureMask": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ],
+              "counts": {
+                "total": 1,
+                "trainable": 1,
+                "nonzero": 1,
+                "pruned": 0,
+                "sharedSlots": 0
+              },
+              "ops": {
+                "multiplies": 1,
+                "adds": 1,
+                "activations": 1,
+                "total": 3
+              },
+              "scheme": "float32",
+              "bytes": {
+                "json": 347,
+                "binary": 17,
+                "payload": 4
+              },
+              "latencyUs": 0.03956045000013546,
+              "score": {
+                "mean": 0.22,
+                "median": 0,
+                "std": 0.5787482137765052,
+                "min": 0,
+                "max": 3,
+                "n": 100,
+                "ci95": [
+                  0.11,
+                  0.34
+                ]
+              },
+              "successRate": 0,
+              "scoreTarget": 200,
+              "survivalSteps": 131.55,
+              "episodeCap": 200,
+              "seeds": {
+                "first": 20000,
+                "count": 100
+              },
+              "scores": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                3,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
+            },
+            "verdict": {
+              "pass": false,
+              "threshold": 180.0725,
+              "retention": 0.001160643629649169,
+              "retentionCI": [
+                0.000623992512089855,
+                0.0018004660029654735
+              ],
+              "clarity": "clear fail"
+            }
+          }
+        },
+        "entries": [
+          {
+            "key": "train:1-1-nobias@10000:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "1-1-nobias@10000",
+              "params": 1,
+              "label": "1-1, no bias · birdY",
+              "features": [
+                "birdY"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0.26,
+              "median": 0,
+              "std": 0.5617433182117565,
+              "min": 0,
+              "max": 3,
+              "n": 100,
+              "ci95": [
+                0.16,
+                0.38
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1-nobias@01000:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                true,
+                false,
+                false,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "1-1-nobias@01000",
+              "params": 1,
+              "label": "1-1, no bias · birdVy",
+              "features": [
+                "birdVy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0,
+              "median": 0,
+              "std": 0,
+              "min": 0,
+              "max": 0,
+              "n": 100,
+              "ci95": [
+                0,
+                0
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1-nobias@00100:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                false,
+                true,
+                false,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "1-1-nobias@00100",
+              "params": 1,
+              "label": "1-1, no bias · pipeDx",
+              "features": [
+                "pipeDx"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0,
+              "median": 0,
+              "std": 0,
+              "min": 0,
+              "max": 0,
+              "n": 100,
+              "ci95": [
+                0,
+                0
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1-nobias@00010:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                false,
+                false,
+                true,
+                false
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "1-1-nobias@00010",
+              "params": 1,
+              "label": "1-1, no bias · gapTopDy",
+              "features": [
+                "gapTopDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0,
+              "median": 0,
+              "std": 0,
+              "min": 0,
+              "max": 0,
+              "n": 100,
+              "ci95": [
+                0,
+                0
+              ],
+              "firstSeed": 15000
+            }
+          },
+          {
+            "key": "train:1-1-nobias@00001:independent:0",
+            "candidate": {
+              "family": "perceptron",
+              "spec": "1-1",
+              "featureMask": [
+                false,
+                false,
+                false,
+                false,
+                true
+              ],
+              "bias": false,
+              "hiddenActivation": "tanh",
+              "id": "1-1-nobias@00001",
+              "params": 1,
+              "label": "1-1, no bias · gapBottomDy",
+              "features": [
+                "gapBottomDy"
+              ]
+            },
+            "approach": "independent",
+            "run": 0,
+            "screening": {
+              "mean": 0,
+              "median": 0,
+              "std": 0,
+              "min": 0,
+              "max": 0,
+              "n": 100,
+              "ci95": [
+                0,
+                0
+              ],
+              "firstSeed": 15000
+            }
+          }
+        ]
+      }
+    ],
+    "smallestViable": {
+      "overall": {
+        "params": 2,
+        "approach": "independent",
+        "rep": {
+          "key": "train:2-1-nobias@01001:independent:0",
+          "candidate": {
+            "family": "perceptron",
+            "spec": "2-1",
+            "featureMask": [
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "bias": false,
+            "hiddenActivation": "tanh",
+            "id": "2-1-nobias@01001",
+            "params": 2,
+            "label": "2-1, no bias · birdVy, gapBottomDy",
+            "features": [
+              "birdVy",
+              "gapBottomDy"
+            ]
+          },
+          "run": 0,
+          "screening": {
+            "mean": 200,
+            "median": 200,
+            "std": 0,
+            "min": 200,
+            "max": 200,
+            "n": 100,
+            "ci95": [
+              200,
+              200
+            ],
+            "firstSeed": 15000
+          },
+          "training": {
+            "method": "neuroevolution",
+            "seed": 1,
+            "generations": 1,
+            "stopReason": "target-reached",
+            "championGeneration": 0,
+            "championValidation": {
+              "mean": 200,
+              "median": 200,
+              "min": 200,
+              "max": 200,
+              "episodes": 5
+            },
+            "birdSteps": 117547,
+            "history": [
+              {
+                "g": 0,
+                "best": 200,
+                "mean": 4.053333333333334,
+                "champ": 200
+              }
+            ]
+          },
+          "test": {
+            "architecture": "2-1",
+            "featureMask": [
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "counts": {
+              "total": 2,
+              "trainable": 2,
+              "nonzero": 2,
+              "pruned": 0,
+              "sharedSlots": 0
+            },
+            "ops": {
+              "multiplies": 2,
+              "adds": 2,
+              "activations": 1,
+              "total": 5
+            },
+            "scheme": "float32",
+            "bytes": {
+              "json": 365,
+              "binary": 21,
+              "payload": 8
+            },
+            "latencyUs": 0.03607295000001613,
+            "score": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ]
+            },
+            "successRate": 1,
+            "scoreTarget": 200,
+            "survivalSteps": 16555,
+            "episodeCap": 200,
+            "seeds": {
+              "first": 20000,
+              "count": 100
+            },
+            "scores": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          "verdict": {
+            "pass": true,
+            "threshold": 180.0725,
+            "retention": 1.0551305724083355,
+            "retentionCI": [
+              1.0192640913260627,
+              1.1032656663724625
+            ],
+            "clarity": "clear pass"
+          }
+        }
+      },
+      "independent": {
+        "params": 2,
+        "approach": "independent",
+        "rep": {
+          "key": "train:2-1-nobias@01001:independent:0",
+          "candidate": {
+            "family": "perceptron",
+            "spec": "2-1",
+            "featureMask": [
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "bias": false,
+            "hiddenActivation": "tanh",
+            "id": "2-1-nobias@01001",
+            "params": 2,
+            "label": "2-1, no bias · birdVy, gapBottomDy",
+            "features": [
+              "birdVy",
+              "gapBottomDy"
+            ]
+          },
+          "run": 0,
+          "screening": {
+            "mean": 200,
+            "median": 200,
+            "std": 0,
+            "min": 200,
+            "max": 200,
+            "n": 100,
+            "ci95": [
+              200,
+              200
+            ],
+            "firstSeed": 15000
+          },
+          "training": {
+            "method": "neuroevolution",
+            "seed": 1,
+            "generations": 1,
+            "stopReason": "target-reached",
+            "championGeneration": 0,
+            "championValidation": {
+              "mean": 200,
+              "median": 200,
+              "min": 200,
+              "max": 200,
+              "episodes": 5
+            },
+            "birdSteps": 117547,
+            "history": [
+              {
+                "g": 0,
+                "best": 200,
+                "mean": 4.053333333333334,
+                "champ": 200
+              }
+            ]
+          },
+          "test": {
+            "architecture": "2-1",
+            "featureMask": [
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "counts": {
+              "total": 2,
+              "trainable": 2,
+              "nonzero": 2,
+              "pruned": 0,
+              "sharedSlots": 0
+            },
+            "ops": {
+              "multiplies": 2,
+              "adds": 2,
+              "activations": 1,
+              "total": 5
+            },
+            "scheme": "float32",
+            "bytes": {
+              "json": 365,
+              "binary": 21,
+              "payload": 8
+            },
+            "latencyUs": 0.03607295000001613,
+            "score": {
+              "mean": 200,
+              "median": 200,
+              "std": 0,
+              "min": 200,
+              "max": 200,
+              "n": 100,
+              "ci95": [
+                200,
+                200
+              ]
+            },
+            "successRate": 1,
+            "scoreTarget": 200,
+            "survivalSteps": 16555,
+            "episodeCap": 200,
+            "seeds": {
+              "first": 20000,
+              "count": 100
+            },
+            "scores": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          "verdict": {
+            "pass": true,
+            "threshold": 180.0725,
+            "retention": 1.0551305724083355,
+            "retentionCI": [
+              1.0192640913260627,
+              1.1032656663724625
+            ],
+            "clarity": "clear pass"
+          }
+        }
+      }
+    },
+    "complete": true,
+    "stoppedAfter": null
+  }
+}

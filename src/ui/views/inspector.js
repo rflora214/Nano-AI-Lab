@@ -218,7 +218,8 @@ export function render(root, route, params = {}) {
     const width = Math.max(420, box.clientWidth || 600);
     const spacing = maxN > 40 ? 9 : maxN > 20 ? 14 : maxN > 8 ? 22 : 34;
     const r = maxN > 40 ? 3.5 : maxN > 20 ? 5 : 8;
-    const margin = { top: 28, bottom: 14, left: 96, right: 56 };
+    // right: room for the live output label, e.g. "no flap (z -0.83)".
+    const margin = { top: 28, bottom: 14, left: 96, right: 150 };
     const height = margin.top + margin.bottom + Math.max(1, maxN - 1) * spacing + 2 * r;
     const svg = svgNode('svg', { width: String(width), height: String(height), viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `Network graph ${record.architecture}` }, box);
     const colX = (l) => margin.left + (layers.length === 1 ? 0 : (l / (layers.length - 1)) * (width - margin.left - margin.right));
